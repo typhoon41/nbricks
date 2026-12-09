@@ -23,7 +23,7 @@ internal static class HandlingExtensions
         ExceptionHandler = HandleExceptionFrom
     });
 
-    private static async Task HandleExceptionFrom(HttpContext context)
+    internal static async Task HandleExceptionFrom(HttpContext context)
     {
         var logger = context.Resolve<ILogger<Exception>>();
         var exception = context.Features.Get<IExceptionHandlerPathFeature>()!.Error;
@@ -80,9 +80,19 @@ internal static class HandlingExtensions
 
     private static async Task NotifyDeveloperAbout(HttpContext context, Exception exception)
     {
-        var emailService = context.Resolve<ISendEmail>();
-        var developer = context.Resolve<DeveloperContact>();
-        await emailService.Send(developer.Email, "Unhandled exception occurred!", $"{exception.Message}: {exception.StackTrace}");
+        try
+        {
+            var emailService = context.Resolve<ISendEmail>();
+            var developer = context.Resolve<DeveloperContact>();
+            await emailService.Send(developer.Email, "Unhandled exception occurred!", $"{exception.Message}: {exception.StackTrace}");
+        }
+#pragma warning disable CA1031 // A failed notification must never replace the 500 response of the original error.
+        catch (Exception notificationException)
+#pragma warning restore CA1031
+        {
+            context.Resolve<ILogger<Exception>>().LogError(notificationException,
+                "Notifying the developer about '{OriginalError}' failed", exception.Message);
+        }
     }
 
     private static async Task ExecuteResult(HttpContext context, IActionResult actionResult)
