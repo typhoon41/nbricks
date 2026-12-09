@@ -2,7 +2,7 @@
     <PropertyGroup>
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
         <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-        <DotnetVersion>10.0.1</DotnetVersion>
+        <DotnetVersion>10.0.15</DotnetVersion>
     </PropertyGroup>
     <ItemGroup>
         <PackageVersion Include="Autofac" Version="8.1.0" />
@@ -11,7 +11,7 @@
         <PackageVersion Include="FakeItEasy" Version="8.3.0" />
         <PackageVersion Include="FluentValidation.AspNetCore" Version="11.3.1" />
         <PackageVersion Include="GMForce.NDDD" Version="0.1.0" />
-        <PackageVersion Include="MicroElements.Swashbuckle.FluentValidation" Version="7.1.4" />
+        <PackageVersion Include="MicroElements.Swashbuckle.FluentValidation" Version="7.2.1" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="$(DotnetVersion)" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(DotnetVersion)" />
         <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(DotnetVersion)" />
@@ -30,6 +30,7 @@
         <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
         <PackageVersion Include="Serilog.Sinks.OpenTelemetry" Version="4.2.0" />
         <PackageVersion Include="Shouldly" Version="4.2.1" />
-        <PackageVersion Include="Swashbuckle.AspNetCore" Version="10.1.7" />
+        <PackageVersion Include="Swashbuckle.AspNetCore" Version="10.2.3" />
+        <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="$(DotnetVersion)" />
     </ItemGroup>
 </Project>
