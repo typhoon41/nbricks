@@ -51,9 +51,9 @@ ApiRunner
 
 Autofac **modules** to load in consumer apps:
 - `OrmModule<TDbContext>` — registers EF Core `DbContext` and `IUnitOfWork`
-- `FiltersModule` — registers `TransactionFilter` and `RollbackTransactionFilter`
+- `FiltersModule` — registers `DomainConflictFilter`, `TransactionFilter` and `RollbackTransactionFilter`
 
-`MvcExtensions.AddMvc(filters, converters, assemblies)` wires FluentValidation auto-validation and the transaction filters globally.
+`MvcExtensions.AddMvc(filters, converters, assemblies)` wires FluentValidation auto-validation, the transaction filters and `DomainConflictFilter` (a `DomainConflictException` subclass thrown by an action becomes a 409 instead of a 500) globally.
 
 ### Persistence (`Persistence/`)
 
@@ -88,7 +88,7 @@ The log file path must be provided in `appsettings.json` under the key `LogPath`
 
 ### Security
 
-`ValidateCaptchaAttribute` (action filter) validates Google reCAPTCHA Enterprise tokens from `Captcha` and `CaptchaAction` request headers. Validation is **skipped in non-production** environments. Requires `CaptchaSettings` (with `ClientKey`, `ApiKey`, `ProjectName`) to be registered in DI.
+`ValidateCaptchaAttribute` (action filter) validates Google reCAPTCHA Enterprise tokens from `Captcha` and `CaptchaAction` request headers. Validation is **skipped in non-production** environments. Requires `CaptchaSettings` (with `ClientKey`, `ApiKey`, `ProjectName` and an optional `Referrer`, sent as the Referer header for referrer-restricted API keys) to be registered in DI.
 
 `DeveloperContact` (registered in DI) receives an email notification via `ISendEmail` whenever an unhandled exception occurs in non-development environments.
 
