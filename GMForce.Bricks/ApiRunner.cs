@@ -71,9 +71,9 @@ public class ApiRunner : ApplicationRunner
         _configure = (application) =>
         {
             var builder = RequiredBuilder;
-            preconfigureApplication?.Invoke(builder, application);
-            _ = application.UseHttpsRedirection();
             application.UseExceptionsHandler();
+            _ = application.UseHttpsRedirection();
+            preconfigureApplication?.Invoke(builder, application);
             _ = application.UseRouting();
             _ = application.MapControllers();
             configureApplication(builder, application);

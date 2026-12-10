@@ -131,6 +131,24 @@ internal sealed class ValidateCaptchaAttributeFixture
         nextCalled.ShouldBeTrue();
     }
 
+    [Test]
+    public async Task ConfiguredReferrerIsSentToGoogle()
+    {
+        using var handler = FakeMessageHandler.HandlerWith(CaptchaResponse(valid: true, score: Scores.AboveThreshold));
+        using var client = new HttpClient(handler, disposeHandler: false);
+        A.CallTo(() => _factory.CreateClient(A<string>._)).Returns(client);
+        var referrer = new Uri("https://example.com");
+        var captchaFilter = new ValidateCaptchaAttribute(_factory, _settings with { Referrer = referrer }, ProductionEnvironment(), _logger);
+        var context = new ActionExecutingContextBuilder()
+            .WithHeader("Captcha", "token")
+            .WithHeader("CaptchaAction", "action")
+            .Build();
+
+        await captchaFilter.OnActionExecutionAsync(context, DefaultNext);
+
+        handler.SentRequest!.Headers.Referrer.ShouldBe(referrer);
+    }
+
     private static Task<ActionExecutedContext> DefaultNext()
         => Task.FromResult(new ActionExecutedContextBuilder().Build());
 
