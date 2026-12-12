@@ -1,4 +1,4 @@
-﻿using GMForce.Bricks.Initialization.Exceptions;
+﻿using GMForce.NDDD.Concepts;
 using GMForce.Bricks.Initialization.Filters;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
