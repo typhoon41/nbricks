@@ -2,7 +2,7 @@
     <PropertyGroup>
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
         <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-        <DotnetVersion>10.0.15</DotnetVersion>
+        <DotnetVersion>10.0.16</DotnetVersion>
     </PropertyGroup>
     <ItemGroup>
         <PackageVersion Include="Autofac" Version="8.1.0" />
