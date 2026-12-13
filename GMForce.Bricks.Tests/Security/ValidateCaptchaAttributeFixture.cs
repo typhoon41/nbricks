@@ -149,6 +149,38 @@ internal sealed class ValidateCaptchaAttributeFixture
         handler.SentRequest!.Headers.Referrer.ShouldBe(referrer);
     }
 
+    [Test]
+    public async Task ApiKeyIsSentInHeaderNotUrl()
+    {
+        using var handler = FakeMessageHandler.HandlerWith(CaptchaResponse(valid: true, score: Scores.AboveThreshold));
+        using var client = new HttpClient(handler, disposeHandler: false);
+        A.CallTo(() => _factory.CreateClient(A<string>._)).Returns(client);
+        var context = new ActionExecutingContextBuilder()
+            .WithHeader("Captcha", "token")
+            .WithHeader("CaptchaAction", "action")
+            .Build();
+
+        await _captchaFilter.OnActionExecutionAsync(context, DefaultNext);
+
+        (handler.SentRequest?.RequestUri?.ToString(), handler.SentRequest?.Headers.GetValues("X-goog-api-key").Single())
+            .ShouldBe(("https://recaptchaenterprise.googleapis.com/v1/projects/proj/assessments", "api"));
+    }
+
+    [Test]
+    public async Task GoogleCallHasTimeout()
+    {
+        using var client = FakeMessageHandler.ClientWith(CaptchaResponse(valid: true, score: Scores.AboveThreshold));
+        A.CallTo(() => _factory.CreateClient(A<string>._)).Returns(client);
+        var context = new ActionExecutingContextBuilder()
+            .WithHeader("Captcha", "token")
+            .WithHeader("CaptchaAction", "action")
+            .Build();
+
+        await _captchaFilter.OnActionExecutionAsync(context, DefaultNext);
+
+        client.Timeout.ShouldBe(TimeSpan.FromSeconds(10));
+    }
+
     private static Task<ActionExecutedContext> DefaultNext()
         => Task.FromResult(new ActionExecutedContextBuilder().Build());
 

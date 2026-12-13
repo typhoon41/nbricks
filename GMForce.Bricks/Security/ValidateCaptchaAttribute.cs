@@ -11,7 +11,10 @@ public sealed class ValidateCaptchaAttribute : ActionFilterAttribute
 {
     private const string CaptchaHeader = "Captcha";
     private const string CaptchaAction = "CaptchaAction";
+    private const string ApiKeyHeader = "X-goog-api-key";
     private const double Threshold = 0.25;
+    /// <summary>A slow Google answer must not hold a booking or login open for HttpClient's default 100 seconds.</summary>
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly CaptchaSettings _settings;
     private readonly IWebHostEnvironment _environment;
@@ -51,9 +54,11 @@ public sealed class ValidateCaptchaAttribute : ActionFilterAttribute
             return;
         }
 
-        var url = GetUrlFrom(_settings);
-        _logger.LogDebug("Sending captcha validation to {Url}", GetBaseUrlFrom(_settings));
+        var url = UrlFrom(_settings);
+        _logger.LogDebug("Sending captcha validation to {Url}", url);
         using var httpClient = _httpClientFactory.CreateClient();
+        httpClient.Timeout = Timeout;
+        httpClient.DefaultRequestHeaders.Add(ApiKeyHeader, _settings.ApiKey);
         var input = new Request()
         {
             Event = new RequestBody
@@ -76,9 +81,7 @@ public sealed class ValidateCaptchaAttribute : ActionFilterAttribute
         _ = await next();
     }
 
-    private static string GetBaseUrlFrom(CaptchaSettings settings) =>
+    /// <summary>The API key travels in a header: HttpClient logging and tracing record the URL, query included.</summary>
+    private static string UrlFrom(CaptchaSettings settings) =>
         $"https://recaptchaenterprise.googleapis.com/v1/projects/{settings.ProjectName}/assessments";
-
-    private static string GetUrlFrom(CaptchaSettings settings) =>
-        $"{GetBaseUrlFrom(settings)}?key={settings.ApiKey}";
 }
