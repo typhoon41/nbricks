@@ -9,12 +9,12 @@
         <PackageVersion Include="Autofac.Extensions.DependencyInjection" Version="11.0.3" />
         <PackageVersion Include="coverlet.collector" Version="6.0.4" />
         <PackageVersion Include="FakeItEasy" Version="8.3.0" />
-        <PackageVersion Include="FluentValidation.AspNetCore" Version="11.3.1" />
+        <PackageVersion Include="FluentValidation" Version="12.2.0" />
+        <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
         <PackageVersion Include="GMForce.NDDD" Version="1.0.0" />
         <PackageVersion Include="MicroElements.Swashbuckle.FluentValidation" Version="7.3.3" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="$(DotnetVersion)" />
         <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(DotnetVersion)" />
-        <PackageVersion Include="Microsoft.Extensions.Hosting" Version="$(DotnetVersion)" />
         <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
         <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.1.0" />
         <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />

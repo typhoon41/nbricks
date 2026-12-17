@@ -2,8 +2,8 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
 using FluentValidation;
-using FluentValidation.AspNetCore;
 using GMForce.Bricks.Initialization.Filters;
+using GMForce.Bricks.Initialization.Http;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +13,7 @@ namespace GMForce.Bricks.Initialization.Injection;
 public static class MvcExtensions
 {
     private static readonly IEnumerable<Func<FilterCollection, IFilterMetadata>> DefaultFilters = [
+        filters => filters.Add<FluentValidationFilter>(),
         filters => filters.Add<DomainConflictFilter>(),
         filters => filters.Add<RollbackTransactionFilter>(),
         filters => filters.Add<TransactionFilter>()
@@ -36,9 +37,8 @@ public static class MvcExtensions
             }
         })
         .ConfigureApiBehaviorOptions(options => options.SuppressMapClientErrors = true);
-        _ = services.AddFluentValidationAutoValidation()
-            .AddFluentValidationClientsideAdapters()
-            .AddValidatorsFromAssemblies(assemblies);
+        _ = services.AddValidatorsFromAssemblies(assemblies);
+        ValidationExtensions.UseCamelCasePropertyNames();
         return result;
     }
 }

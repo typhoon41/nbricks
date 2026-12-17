@@ -77,7 +77,6 @@ public class ApiRunner : ApplicationRunner
             _ = application.UseRouting();
             _ = application.MapControllers();
             configureApplication(builder, application);
-            application.ConfigureFluentValidation();
         };
 
         return this;
