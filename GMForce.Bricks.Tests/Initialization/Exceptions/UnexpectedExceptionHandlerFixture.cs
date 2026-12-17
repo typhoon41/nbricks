@@ -2,16 +2,16 @@ using FakeItEasy;
 using GMForce.Bricks.Configuration;
 using GMForce.Bricks.Initialization.Exceptions;
 using GMForce.Bricks.Logging.Contracts;
-using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging.Abstractions;
 using NUnit.Framework;
 using Shouldly;
 
 namespace GMForce.Bricks.Tests.Initialization.Exceptions;
 
-internal sealed class HandlingExtensionsFixture
+internal sealed class UnexpectedExceptionHandlerFixture
 {
     [Test]
     public async Task FailedDeveloperNotificationStillRespondsWithServerError()
@@ -19,14 +19,18 @@ internal sealed class HandlingExtensionsFixture
         var emailService = A.Fake<ISendEmail>();
         _ = A.CallTo(() => emailService.Send(A<string>._, A<string>._, A<string>._))
             .ThrowsAsync(new InvalidOperationException("SMTP authentication failed"));
-        var context = ContextFailedWith(new InvalidOperationException("Booking failed"), emailService);
+        var services = Services(emailService);
+        var handler = new UnexpectedExceptionHandler(services.GetRequiredService<IProblemDetailsService>(),
+            services.GetRequiredService<IHostEnvironment>(), NullLogger<UnexpectedExceptionHandler>.Instance);
+        var context = new DefaultHttpContext { RequestServices = services };
+        context.Response.Body = new MemoryStream();
 
-        await HandlingExtensions.HandleExceptionFrom(context);
+        _ = await handler.TryHandleAsync(context, new InvalidOperationException("Booking failed"), CancellationToken.None);
 
         context.Response.StatusCode.ShouldBe(StatusCodes.Status500InternalServerError);
     }
 
-    private static DefaultHttpContext ContextFailedWith(Exception exception, ISendEmail emailService)
+    private static ServiceProvider Services(ISendEmail emailService)
     {
         var environment = A.Fake<IHostEnvironment>();
         _ = A.CallTo(() => environment.EnvironmentName).Returns(Environments.Production);
@@ -35,12 +39,7 @@ internal sealed class HandlingExtensionsFixture
             .AddSingleton(environment)
             .AddSingleton(emailService)
             .AddSingleton(new DeveloperContact { Email = "developer@example.com" });
-        _ = services.AddMvcCore();
-
-        var context = new DefaultHttpContext { RequestServices = services.BuildServiceProvider() };
-        context.Request.Headers.Accept = "application/json";
-        context.Response.Body = new MemoryStream();
-        context.Features.Set<IExceptionHandlerPathFeature>(new ExceptionHandlerFeature { Error = exception, Path = "/api/appointment" });
-        return context;
+        _ = services.AddProblemDetails();
+        return services.BuildServiceProvider();
     }
 }
