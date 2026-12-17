@@ -14,9 +14,10 @@ public class InMemoryStorage : IHoldDispatcherStorage
         _channel = Channel.CreateUnbounded<IDomainEvent>();
     }
 
-    public async Task EnqueueAsync(IDomainEvent message) => await _channel.Writer.WriteAsync(message);
+    public async Task Enqueue(IDomainEvent message, CancellationToken cancellationToken = default) =>
+        await _channel.Writer.WriteAsync(message, cancellationToken);
 
-    public async Task<IDomainEvent> DequeueAsync() => await _channel.Reader.ReadAsync();
+    public async Task<IDomainEvent> Dequeue(CancellationToken cancellationToken = default) => await _channel.Reader.ReadAsync(cancellationToken);
 
-    public IAsyncEnumerable<IDomainEvent> ReadAllAsync(CancellationToken cancellationToken = default) => _channel.Reader.ReadAllAsync(cancellationToken);
+    public IAsyncEnumerable<IDomainEvent> ReadAll(CancellationToken cancellationToken = default) => _channel.Reader.ReadAllAsync(cancellationToken);
 }

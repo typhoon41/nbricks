@@ -17,9 +17,9 @@ internal sealed class InMemoryStorageFixture
     public async Task EnqueueThenDequeueSingleEventFIFO()
     {
         var domainEvent = A.Fake<IDomainEvent>();
-        await _storage.EnqueueAsync(domainEvent);
+        await _storage.Enqueue(domainEvent);
 
-        var result = await _storage.DequeueAsync();
+        var result = await _storage.Dequeue();
 
         result.ShouldBe(domainEvent);
     }
@@ -29,29 +29,29 @@ internal sealed class InMemoryStorageFixture
     {
         var event1 = A.Fake<IDomainEvent>();
         var event2 = A.Fake<IDomainEvent>();
-        await _storage.EnqueueAsync(event1);
-        await _storage.EnqueueAsync(event2);
+        await _storage.Enqueue(event1);
+        await _storage.Enqueue(event2);
 
-        var first = await _storage.DequeueAsync();
-        var second = await _storage.DequeueAsync();
+        var first = await _storage.Dequeue();
+        var second = await _storage.Dequeue();
 
         first.ShouldBe(event1);
         second.ShouldBe(event2);
     }
 
     [Test]
-    public async Task ReadAllAsyncYieldsAllEnqueuedItems()
+    public async Task ReadAllYieldsAllEnqueuedItems()
     {
         var event1 = A.Fake<IDomainEvent>();
         var event2 = A.Fake<IDomainEvent>();
-        await _storage.EnqueueAsync(event1);
-        await _storage.EnqueueAsync(event2);
+        await _storage.Enqueue(event1);
+        await _storage.Enqueue(event2);
 
         var items = new List<IDomainEvent>();
         using var cts = new CancellationTokenSource();
         try
         {
-            await foreach (var item in _storage.ReadAllAsync(cts.Token))
+            await foreach (var item in _storage.ReadAll(cts.Token))
             {
                 items.Add(item);
                 if (items.Count == 2)

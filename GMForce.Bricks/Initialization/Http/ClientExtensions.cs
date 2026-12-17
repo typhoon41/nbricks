@@ -6,14 +6,14 @@ public static class ClientExtensions
 {
     private static JsonSerializerOptions JsonSettings => new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
-    public static async Task<TOutput> PostBodylessResponseAsync<TOutput>(this HttpClient httpClient, string action)
+    public static async Task<TOutput> PostBodylessResponse<TOutput>(this HttpClient httpClient, string action)
     {
         var result = await httpClient.PostAsync(new Uri(action), null);
         _ = result.EnsureSuccessStatusCode();
-        return await ResponseAsync<TOutput>(result);
+        return await Response<TOutput>(result);
     }
 
-    public static async Task<TOutput> PostWithResponseAsync<TInput, TOutput>(this HttpClient httpClient, string action, TInput data, Uri? referrer = null)
+    public static async Task<TOutput> PostWithResponse<TInput, TOutput>(this HttpClient httpClient, string action, TInput data, Uri? referrer = null)
     {
         if (referrer is not null)
         {
@@ -22,10 +22,10 @@ public static class ClientExtensions
 
         var result = await httpClient.PostAsJsonAsync(new Uri(action), data);
         _ = result.EnsureSuccessStatusCode();
-        return await ResponseAsync<TOutput>(result);
+        return await Response<TOutput>(result);
     }
 
-    private static async Task<T> ResponseAsync<T>(HttpResponseMessage result)
+    private static async Task<T> Response<T>(HttpResponseMessage result)
     {
         var content = await result.Content.ReadAsStringAsync();
         var rawResult = JsonSerializer.Deserialize<T>(content, JsonSettings);

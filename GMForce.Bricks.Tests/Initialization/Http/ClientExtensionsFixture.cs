@@ -12,58 +12,58 @@ internal sealed class ClientExtensionsFixture
     private static JsonSerializerOptions CamelCase => new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     [Test]
-    public async Task PostWithResponseAsyncSuccessDeserializes()
+    public async Task PostWithResponseSuccessDeserializes()
     {
         using var client = FakeMessageHandler.ClientWith(JsonSerializer.Serialize(new { value = "ok" }, CamelCase));
 
-        var result = await client.PostWithResponseAsync<string, JsonElement>("http://test.example/api", "data");
+        var result = await client.PostWithResponse<string, JsonElement>("http://test.example/api", "data");
 
         result.GetProperty("value").GetString().ShouldBe("ok");
     }
 
     [Test]
-    public async Task PostWithResponseAsyncWithReferrerSetsHeader()
+    public async Task PostWithResponseWithReferrerSetsHeader()
     {
         using var client = FakeMessageHandler.ClientWith(JsonSerializer.Serialize(new { value = "ok" }, CamelCase));
         var referrer = new Uri("https://referrer.example");
 
-        _ = await client.PostWithResponseAsync<string, JsonElement>("http://test.example/api", "data", referrer);
+        _ = await client.PostWithResponse<string, JsonElement>("http://test.example/api", "data", referrer);
 
         client.DefaultRequestHeaders.Referrer.ShouldBe(referrer);
     }
 
     [Test]
-    public async Task PostWithResponseAsyncFailureStatusThrows()
+    public async Task PostWithResponseFailureStatusThrows()
     {
         using var client = FakeMessageHandler.ClientWith("{}", HttpStatusCode.BadRequest);
 
         Task act()
         {
-            return client.PostWithResponseAsync<string, JsonElement>("http://test.example/api", "data");
+            return client.PostWithResponse<string, JsonElement>("http://test.example/api", "data");
         }
 
         await Should.ThrowAsync<HttpRequestException>(act);
     }
 
     [Test]
-    public async Task PostWithResponseAsyncNullBodyThrows()
+    public async Task PostWithResponseNullBodyThrows()
     {
         using var client = FakeMessageHandler.ClientWith("null");
 
         Task act()
         {
-            return client.PostWithResponseAsync<string, string>("http://test.example/api", "data");
+            return client.PostWithResponse<string, string>("http://test.example/api", "data");
         }
 
         await Should.ThrowAsync<InvalidOperationException>(act);
     }
 
     [Test]
-    public async Task PostBodylessResponseAsyncSuccessDeserializes()
+    public async Task PostBodylessResponseSuccessDeserializes()
     {
         using var client = FakeMessageHandler.ClientWith(JsonSerializer.Serialize(new { value = "ok" }, CamelCase));
 
-        var result = await client.PostBodylessResponseAsync<JsonElement>("http://test.example/api");
+        var result = await client.PostBodylessResponse<JsonElement>("http://test.example/api");
 
         result.GetProperty("value").GetString().ShouldBe("ok");
     }

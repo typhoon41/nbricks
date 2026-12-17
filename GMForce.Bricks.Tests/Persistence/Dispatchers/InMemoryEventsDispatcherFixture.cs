@@ -25,6 +25,6 @@ internal sealed class InMemoryEventsDispatcherFixture
 
         await _dispatcher.Dispatch(domainEvent);
 
-        A.CallTo(() => _storage.EnqueueAsync(domainEvent)).MustHaveHappenedOnceExactly();
+        A.CallTo(() => _storage.Enqueue(domainEvent, A<CancellationToken>._)).MustHaveHappenedOnceExactly();
     }
 }

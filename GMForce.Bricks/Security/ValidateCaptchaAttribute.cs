@@ -68,7 +68,7 @@ public sealed class ValidateCaptchaAttribute : ActionFilterAttribute
                 Token = captchaHeader.First()!
             }
         };
-        var result = await httpClient.PostWithResponseAsync<Request, Response>(url, input, _settings.Referrer);
+        var result = await httpClient.PostWithResponse<Request, Response>(url, input, _settings.Referrer);
 
         if (result.Invalid(Threshold))
         {
