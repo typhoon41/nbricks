@@ -192,11 +192,6 @@
         "resolved": "11.1.0",
         "contentHash": "B1SOsjgqDmfUDdR17zncHrMdoMronwrp0gA1/T3YwCEkCI9lLqmb6Q8J5I3PVkdmwineo8upIN1b/GQZmFQGFw=="
       },
-      "Microsoft.Extensions.ApiDescription.Server": {
-        "type": "Transitive",
-        "resolved": "11.0.0",
-        "contentHash": "jWLQHPiHyyHw9CIAbfZ0bh2pdLBD3cZ+h9el1zv769cf9yeti13LBLj6i9Vp8NR1PTh1qOG4Myl7j+sfgjnlUw=="
-      },
       "Microsoft.Extensions.Compliance.Abstractions": {
         "type": "Transitive",
         "resolved": "11.1.0",
@@ -431,27 +426,6 @@
           "Serilog": "4.4.2"
         }
       },
-      "Swashbuckle.AspNetCore.Swagger": {
-        "type": "Transitive",
-        "resolved": "11.0.1",
-        "contentHash": "tTcRgM4wIEYZEHMUi0f3miviaIBrsmLtyT6Hl+cp3VBsMHkGbXgDal3QEOaMg6wU36radS2iXZakN7xMFt5u1w==",
-        "dependencies": {
-          "Microsoft.OpenApi": "3.11.0"
-        }
-      },
-      "Swashbuckle.AspNetCore.SwaggerGen": {
-        "type": "Transitive",
-        "resolved": "11.0.1",
-        "contentHash": "QRnhVGmkzSiD+9WAlYWfCjwD1erUjQjP1Y73Q2yaw0a5RqCvXsOMqyY7gyaSAIx/Q4TWmGpcAPjWk7Z6dPipAQ==",
-        "dependencies": {
-          "Swashbuckle.AspNetCore.Swagger": "11.0.1"
-        }
-      },
-      "Swashbuckle.AspNetCore.SwaggerUI": {
-        "type": "Transitive",
-        "resolved": "11.0.1",
-        "contentHash": "Mu0j015xm7W/Axz6J6bXrh+/qEiyUGQUIGrWWvivv732yO1LtnmyV3zRwWB1dOFvlrU/CWUZqIYe1+hIcsCacg=="
-      },
       "System.CodeDom": {
         "type": "Transitive",
         "resolved": "6.0.0",
@@ -494,7 +468,8 @@
           "FluentValidation": "[12.2.0, )",
           "FluentValidation.DependencyInjectionExtensions": "[12.2.0, )",
           "GMForce.NDDD": "[1.0.0, )",
-          "MicroElements.Swashbuckle.FluentValidation": "[7.3.3, )",
+          "MicroElements.AspNetCore.OpenApi.FluentValidation": "[7.3.3, )",
+          "Microsoft.AspNetCore.OpenApi": "[11.0.1, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.1, )",
           "Microsoft.Extensions.Http.Resilience": "[11.1.0, )",
           "Microsoft.Extensions.ServiceDiscovery": "[11.1.0, )",
@@ -507,7 +482,7 @@
           "Serilog.Settings.Configuration": "[11.0.1, )",
           "Serilog.Sinks.File": "[8.0.0, )",
           "Serilog.Sinks.OpenTelemetry": "[4.3.1, )",
-          "Swashbuckle.AspNetCore": "[11.0.1, )"
+          "Swashbuckle.AspNetCore.SwaggerUI": "[11.0.1, )"
         }
       },
       "Autofac.Extensions.DependencyInjection": {
@@ -540,15 +515,23 @@
         "resolved": "1.0.0",
         "contentHash": "RRmHTQDp5WL/EW6fnS7vjB15K4n4YIdTFDRNm33GpGiNeHqy2+n8t9Oti9TePLDpNAG5BXkHwn3Rb/50bNJWnA=="
       },
-      "MicroElements.Swashbuckle.FluentValidation": {
+      "MicroElements.AspNetCore.OpenApi.FluentValidation": {
         "type": "CentralTransitive",
         "requested": "[7.3.3, )",
         "resolved": "7.3.3",
-        "contentHash": "i9NOyrthp7aTb2OIvRsyeiIa0NRZ9CbLdgcWDVXdZa5CRdvmZUQG4qI9cMV9K6H+e1gyViACOM+ZeJCkUF0peQ==",
+        "contentHash": "aHiFhGViIOUvOs2PJUiTE+Gt57TcC4eQG40OhOuc5ZCU1XCOTXgGvPGKPr5I7x++T/eh1P5LkDBlDd+7h3Dp/A==",
         "dependencies": {
           "MicroElements.OpenApi.FluentValidation": "7.3.3",
-          "Swashbuckle.AspNetCore.Swagger": "11.0.1",
-          "Swashbuckle.AspNetCore.SwaggerGen": "11.0.1"
+          "Microsoft.AspNetCore.OpenApi": "[11.0.0, 12.0.0)"
+        }
+      },
+      "Microsoft.AspNetCore.OpenApi": {
+        "type": "CentralTransitive",
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "irgiFC7FDQQ9vCesP2UCAeg1KnaPEzLxiQEvKhMUAAwVvac6DEewMzMegTIzspRn0GntGTBg8TSXb+dwzDOWnw==",
+        "dependencies": {
+          "Microsoft.OpenApi": "[3.11.0, 4.0.0)"
         }
       },
       "Microsoft.EntityFrameworkCore.SqlServer": {
@@ -670,17 +653,11 @@
           "Serilog": "4.4.2"
         }
       },
-      "Swashbuckle.AspNetCore": {
+      "Swashbuckle.AspNetCore.SwaggerUI": {
         "type": "CentralTransitive",
         "requested": "[11.0.1, )",
         "resolved": "11.0.1",
-        "contentHash": "udw95V+yj51HjaSs0+OiLYO9KrSylm2ebPH/7N41e8qQ+k/mCtXwiWaMbAW3kOPfE4yhe5sFOd1hNV+M8fXiqA==",
-        "dependencies": {
-          "Microsoft.Extensions.ApiDescription.Server": "11.0.0",
-          "Swashbuckle.AspNetCore.Swagger": "11.0.1",
-          "Swashbuckle.AspNetCore.SwaggerGen": "11.0.1",
-          "Swashbuckle.AspNetCore.SwaggerUI": "11.0.1"
-        }
+        "contentHash": "Mu0j015xm7W/Axz6J6bXrh+/qEiyUGQUIGrWWvivv732yO1LtnmyV3zRwWB1dOFvlrU/CWUZqIYe1+hIcsCacg=="
       }
     }
   }

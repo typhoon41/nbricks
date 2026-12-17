@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using GMForce.Bricks.Initialization.Filters;
 using GMForce.Bricks.Initialization.Http;
+using MicroElements.AspNetCore.OpenApi.FluentValidation;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -38,6 +39,7 @@ public static class MvcExtensions
         })
         .ConfigureApiBehaviorOptions(options => options.SuppressMapClientErrors = true);
         _ = services.AddValidatorsFromAssemblies(assemblies);
+        _ = services.AddFluentValidationRulesToOpenApi();
         ValidationExtensions.UseCamelCasePropertyNames();
         return result;
     }
