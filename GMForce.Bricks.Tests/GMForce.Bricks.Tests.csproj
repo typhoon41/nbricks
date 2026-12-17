@@ -16,6 +16,8 @@
 		<PackageReference Include="FakeItEasy" />
 		<PackageReference Include="Shouldly" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+		<PackageReference Include="Microsoft.AspNetCore.TestHost" />
+		<PackageReference Include="OpenTelemetry.Exporter.InMemory" />
 		<PackageReference Include="coverlet.collector">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>

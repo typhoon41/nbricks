@@ -21,11 +21,10 @@
         <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
         <PackageVersion Include="NUnit" Version="4.2.2" />
         <PackageVersion Include="NUnit3TestAdapter" Version="4.6.0" />
+        <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="$(DotnetVersion)" />
+        <PackageVersion Include="OpenTelemetry.Exporter.InMemory" Version="1.22.0" />
         <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
         <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
-        <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
-        <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
-        <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
         <PackageVersion Include="Serilog.AspNetCore" Version="11.0.1" />
         <PackageVersion Include="Serilog.Settings.Configuration" Version="11.0.1" />
         <PackageVersion Include="Serilog.Sinks.File" Version="8.0.0" />
