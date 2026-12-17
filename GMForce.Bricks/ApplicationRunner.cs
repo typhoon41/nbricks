@@ -16,11 +16,12 @@ public abstract class ApplicationRunner()
         try
         {
             Builder = WebApplication.CreateBuilder(options);
-            new SerilogLogger(Builder).ConfigureBootstrap();
+            var logger = new SerilogLogger(Builder);
+            logger.ConfigureBootstrap();
             Log.Information("Starting API host in {Environment} environment.", Builder.Environment.EnvironmentName);
 
             _ = Builder.WebHost.ConfigureKestrel(settings => settings.AddServerHeader = false);
-            _ = Builder.Host.UseSerilog(new SerilogLogger(Builder).Configure());
+            _ = Builder.Services.AddSerilog(logger.Configure());
             OnApplicationRun();
         }
 
