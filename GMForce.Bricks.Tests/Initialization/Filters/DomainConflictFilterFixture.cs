@@ -1,4 +1,4 @@
-using GMForce.Bricks.Initialization.Filters;
+﻿using GMForce.Bricks.Initialization.Filters;
 using GMForce.Bricks.Tests.Initialization.Filters.Outcomes;
 using GMForce.Bricks.Tests.Initialization.Filters.Sources;
 using Microsoft.AspNetCore.Http;

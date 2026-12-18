@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Comparison;
+﻿namespace GMForce.Bricks.Tests.Comparison;
 
 /// <summary>The single assertion of every test: whole outcomes compared once.</summary>
 internal static class OutcomeExtensions

@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Initialization.Converters.Sources;
+﻿namespace GMForce.Bricks.Tests.Initialization.Converters.Sources;
 
 internal static class InvalidDateSource
 {

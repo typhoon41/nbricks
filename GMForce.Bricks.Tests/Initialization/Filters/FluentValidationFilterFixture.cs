@@ -1,4 +1,4 @@
-using FluentValidation;
+﻿using FluentValidation;
 using GMForce.Bricks.Initialization.Filters;
 using GMForce.Bricks.Initialization.Http;
 using GMForce.Bricks.Tests.Initialization.Filters.Outcomes;

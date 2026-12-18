@@ -1,4 +1,4 @@
-using GMForce.Bricks.Security;
+﻿using GMForce.Bricks.Security;
 using GMForce.Bricks.Tests.Security.Sources;
 
 namespace GMForce.Bricks.Tests.Security;

@@ -1,4 +1,4 @@
-using GMForce.Bricks.Persistence;
+﻿using GMForce.Bricks.Persistence;
 using GMForce.Bricks.Tests.Persistence.Outcomes;
 using Microsoft.Extensions.Logging.Abstractions;
 

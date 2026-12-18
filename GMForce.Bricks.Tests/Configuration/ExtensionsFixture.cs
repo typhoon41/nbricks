@@ -1,4 +1,4 @@
-using GMForce.Bricks.Configuration;
+﻿using GMForce.Bricks.Configuration;
 using Microsoft.Extensions.Configuration;
 
 namespace GMForce.Bricks.Tests.Configuration;

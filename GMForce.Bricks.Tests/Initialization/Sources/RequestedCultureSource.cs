@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Initialization.Sources;
+﻿namespace GMForce.Bricks.Tests.Initialization.Sources;
 
 internal static class RequestedCultureSource
 {

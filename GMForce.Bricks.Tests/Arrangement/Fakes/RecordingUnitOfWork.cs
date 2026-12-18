@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Arrangement.Fakes;
+﻿namespace GMForce.Bricks.Tests.Arrangement.Fakes;
 
 internal sealed class RecordingUnitOfWork : IUnitOfWork
 {

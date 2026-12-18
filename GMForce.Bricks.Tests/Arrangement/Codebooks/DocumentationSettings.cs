@@ -1,4 +1,4 @@
-using GMForce.Bricks.Initialization.Documentation;
+﻿using GMForce.Bricks.Initialization.Documentation;
 
 namespace GMForce.Bricks.Tests.Arrangement.Codebooks;
 

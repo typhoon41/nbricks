@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Arrangement.Fakes;
+﻿namespace GMForce.Bricks.Tests.Arrangement.Fakes;
 
 /// <summary>Hands out clients over one fake handler that outlives them, and counts how often a client was asked for.</summary>
 internal sealed class SingleClientFactory(string json) : IHttpClientFactory, IDisposable

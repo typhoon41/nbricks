@@ -1,4 +1,4 @@
-using GMForce.Bricks.Persistence.Dispatchers.Storage;
+﻿using GMForce.Bricks.Persistence.Dispatchers.Storage;
 
 namespace GMForce.Bricks.Tests.Persistence.Dispatchers.Storage;
 

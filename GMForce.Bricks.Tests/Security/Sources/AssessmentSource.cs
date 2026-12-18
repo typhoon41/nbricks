@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Security.Sources;
+﻿namespace GMForce.Bricks.Tests.Security.Sources;
 
 internal static class AssessmentSource
 {

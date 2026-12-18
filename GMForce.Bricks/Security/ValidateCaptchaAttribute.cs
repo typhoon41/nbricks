@@ -1,4 +1,4 @@
-using GMForce.Bricks.Initialization.Http;
+﻿using GMForce.Bricks.Initialization.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;

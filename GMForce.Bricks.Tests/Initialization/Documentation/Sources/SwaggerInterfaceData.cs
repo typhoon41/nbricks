@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 
 namespace GMForce.Bricks.Tests.Initialization.Documentation.Sources;
 

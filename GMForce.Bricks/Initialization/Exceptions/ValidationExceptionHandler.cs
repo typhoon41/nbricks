@@ -1,4 +1,4 @@
-using FluentValidation;
+﻿using FluentValidation;
 using GMForce.Bricks.Initialization.Http;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;

@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Persistence;
+﻿namespace GMForce.Bricks.Tests.Persistence;
 
 internal sealed class BaseDbContextFixture
 {

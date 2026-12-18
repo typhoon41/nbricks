@@ -1,4 +1,4 @@
-using GMForce.Bricks.Requests;
+﻿using GMForce.Bricks.Requests;
 using GMForce.Bricks.Tests.Requests.Sources;
 
 namespace GMForce.Bricks.Tests.Requests;

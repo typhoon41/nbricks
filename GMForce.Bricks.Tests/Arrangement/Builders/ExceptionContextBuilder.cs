@@ -1,4 +1,4 @@
-using GMForce.Bricks.Configuration;
+﻿using GMForce.Bricks.Configuration;
 using GMForce.Bricks.Logging.Contracts;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;

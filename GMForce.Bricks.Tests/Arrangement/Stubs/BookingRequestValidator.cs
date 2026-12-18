@@ -1,4 +1,4 @@
-using FluentValidation;
+﻿using FluentValidation;
 
 namespace GMForce.Bricks.Tests.Arrangement.Stubs;
 

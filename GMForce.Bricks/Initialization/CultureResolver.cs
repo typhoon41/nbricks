@@ -1,6 +1,7 @@
 ﻿using System.Globalization;
 
 namespace GMForce.Bricks.Initialization;
+
 public class CultureResolver
 {
     private readonly string _defaultCulture;

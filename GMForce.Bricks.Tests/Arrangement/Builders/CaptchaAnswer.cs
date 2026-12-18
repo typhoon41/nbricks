@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using GMForce.Bricks.Security;
 
 namespace GMForce.Bricks.Tests.Arrangement.Builders;

@@ -1,4 +1,4 @@
-using GMForce.Bricks.Security;
+﻿using GMForce.Bricks.Security;
 using GMForce.Bricks.Tests.Security.Outcomes;
 using GMForce.Bricks.Tests.Security.Sources;
 using Microsoft.AspNetCore.Hosting;

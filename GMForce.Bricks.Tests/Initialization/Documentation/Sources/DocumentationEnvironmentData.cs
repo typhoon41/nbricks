@@ -1,4 +1,4 @@
-using GMForce.Bricks.Tests.Initialization.Documentation.Outcomes;
+﻿using GMForce.Bricks.Tests.Initialization.Documentation.Outcomes;
 
 namespace GMForce.Bricks.Tests.Initialization.Documentation.Sources;
 

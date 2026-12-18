@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Text.Json;
 
 namespace GMForce.Bricks.Tests.Initialization.Documentation.Outcomes;

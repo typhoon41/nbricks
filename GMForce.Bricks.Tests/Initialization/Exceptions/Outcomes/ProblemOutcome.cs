@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 
 namespace GMForce.Bricks.Tests.Initialization.Exceptions.Outcomes;

@@ -1,4 +1,4 @@
-using Autofac;
+﻿using Autofac;
 using GMForce.Bricks.Initialization.Middlewares;
 using GMForce.Bricks.Tests.Initialization.Middlewares.Outcomes;
 using Microsoft.Extensions.Logging;

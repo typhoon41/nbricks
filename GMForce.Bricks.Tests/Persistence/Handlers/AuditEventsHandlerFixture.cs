@@ -1,4 +1,4 @@
-using GMForce.Bricks.Persistence.Handlers;
+﻿using GMForce.Bricks.Persistence.Handlers;
 using GMForce.Bricks.Tests.Persistence.Sources;
 using Microsoft.Extensions.Logging.Testing;
 

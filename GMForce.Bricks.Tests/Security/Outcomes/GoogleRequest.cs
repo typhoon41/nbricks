@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Security.Outcomes;
+﻿namespace GMForce.Bricks.Tests.Security.Outcomes;
 
 /// <summary>What reached Google: the key travels in a header, never in the logged URL, and a slow answer times out.</summary>
 internal sealed record GoogleRequest(string Url, string ApiKey, string Referrer, TimeSpan Timeout)

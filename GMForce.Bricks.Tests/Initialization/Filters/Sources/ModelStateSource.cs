@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Initialization.Filters.Sources;
+﻿namespace GMForce.Bricks.Tests.Initialization.Filters.Sources;
 
 internal static class ModelStateSource
 {

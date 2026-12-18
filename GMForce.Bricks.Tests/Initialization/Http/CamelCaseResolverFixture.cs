@@ -1,4 +1,4 @@
-using GMForce.Bricks.Initialization.Http;
+﻿using GMForce.Bricks.Initialization.Http;
 using GMForce.Bricks.Tests.Initialization.Http.Sources;
 
 namespace GMForce.Bricks.Tests.Initialization.Http;

@@ -1,4 +1,4 @@
-using GMForce.Bricks.Initialization.Exceptions;
+﻿using GMForce.Bricks.Initialization.Exceptions;
 using GMForce.Bricks.Tests.Initialization.Exceptions.Outcomes;
 using GMForce.Bricks.Tests.Initialization.Exceptions.Sources;
 using Microsoft.AspNetCore.Http;

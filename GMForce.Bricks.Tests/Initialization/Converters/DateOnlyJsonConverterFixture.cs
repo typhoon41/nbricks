@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using GMForce.Bricks.Initialization.Converters;
 using GMForce.Bricks.Tests.Initialization.Converters.Sources;

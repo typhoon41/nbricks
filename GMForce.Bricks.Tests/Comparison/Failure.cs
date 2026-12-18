@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Comparison;
+﻿namespace GMForce.Bricks.Tests.Comparison;
 
 /// <summary>Runs an act that is expected to fail, so a test can compare the failure with its other effects at once.</summary>
 internal static class Failure

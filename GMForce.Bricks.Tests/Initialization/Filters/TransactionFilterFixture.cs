@@ -1,4 +1,4 @@
-using GMForce.Bricks.Initialization.Filters;
+﻿using GMForce.Bricks.Initialization.Filters;
 using GMForce.Bricks.Tests.Initialization.Filters.Sources;
 
 namespace GMForce.Bricks.Tests.Initialization.Filters;

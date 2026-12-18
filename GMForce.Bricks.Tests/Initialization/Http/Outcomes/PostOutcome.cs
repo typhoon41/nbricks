@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Initialization.Http.Outcomes;
+﻿namespace GMForce.Bricks.Tests.Initialization.Http.Outcomes;
 
 /// <summary>What came back, the referrer the request carried, and whether it leaked onto the shared client.</summary>
 internal sealed record PostOutcome(Greeting Received, string RequestReferrer, bool ClientReferrerSet)

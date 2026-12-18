@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using GMForce.Bricks.Initialization.Http;
 using GMForce.Bricks.Tests.Initialization.Http.Outcomes;
 using GMForce.Bricks.Tests.Initialization.Http.Sources;

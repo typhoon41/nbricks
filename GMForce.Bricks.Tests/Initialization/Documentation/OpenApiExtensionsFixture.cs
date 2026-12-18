@@ -1,4 +1,4 @@
-using FluentValidation;
+﻿using FluentValidation;
 using GMForce.Bricks.Initialization.Documentation;
 using GMForce.Bricks.Tests.Initialization.Documentation.Outcomes;
 using GMForce.Bricks.Tests.Initialization.Documentation.Sources;

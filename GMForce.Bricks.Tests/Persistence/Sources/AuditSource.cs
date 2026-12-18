@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Persistence.Sources;
+﻿namespace GMForce.Bricks.Tests.Persistence.Sources;
 
 internal static class AuditSource
 {

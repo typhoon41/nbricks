@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Requests.Sources;
+﻿namespace GMForce.Bricks.Tests.Requests.Sources;
 
 internal static class PageCountSource
 {

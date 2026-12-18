@@ -1,4 +1,4 @@
-using GMForce.Bricks.Persistence.Dispatchers;
+﻿using GMForce.Bricks.Persistence.Dispatchers;
 
 namespace GMForce.Bricks.Tests.Persistence.Dispatchers;
 

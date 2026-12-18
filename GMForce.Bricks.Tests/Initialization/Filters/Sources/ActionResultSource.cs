@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 
 namespace GMForce.Bricks.Tests.Initialization.Filters.Sources;
 

@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using GMForce.Bricks.Persistence;
 using GMForce.Bricks.Persistence.Dispatchers;
 using Microsoft.EntityFrameworkCore;

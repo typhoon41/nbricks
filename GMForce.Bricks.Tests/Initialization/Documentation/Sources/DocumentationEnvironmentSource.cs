@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using GMForce.Bricks.Tests.Initialization.Documentation.Outcomes;
 using Microsoft.Extensions.Hosting;
 

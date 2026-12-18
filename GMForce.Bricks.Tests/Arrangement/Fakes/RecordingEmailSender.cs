@@ -1,4 +1,4 @@
-using GMForce.Bricks.Logging.Contracts;
+﻿using GMForce.Bricks.Logging.Contracts;
 
 namespace GMForce.Bricks.Tests.Arrangement.Fakes;
 

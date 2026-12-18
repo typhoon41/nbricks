@@ -1,4 +1,4 @@
-namespace GMForce.Bricks.Tests.Arrangement.Stubs;
+﻿namespace GMForce.Bricks.Tests.Arrangement.Stubs;
 
 internal sealed record AuditedEvent(string Template, string[] Arguments) : IDomainEvent, IAuditUser
 {

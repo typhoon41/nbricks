@@ -1,4 +1,4 @@
-using GMForce.NDDD.Concepts;
+﻿using GMForce.NDDD.Concepts;
 
 namespace GMForce.Bricks.Tests.Arrangement.Stubs;
 
