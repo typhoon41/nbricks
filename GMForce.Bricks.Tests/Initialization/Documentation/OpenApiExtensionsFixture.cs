@@ -4,7 +4,6 @@ using GMForce.Bricks.Tests.Initialization.Documentation.Outcomes;
 using GMForce.Bricks.Tests.Initialization.Documentation.Sources;
 using MicroElements.AspNetCore.OpenApi.FluentValidation;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
