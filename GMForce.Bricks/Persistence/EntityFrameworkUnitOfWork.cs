@@ -1,11 +1,9 @@
-using System.Diagnostics.CodeAnalysis;
 using GMForce.NDDD.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace GMForce.Bricks.Persistence;
 
-[ExcludeFromCodeCoverage]
 public class EntityFrameworkUnitOfWork<T>(T context, ILogger<EntityFrameworkUnitOfWork<T>> logger) : IUnitOfWork
     where T : DbContext
 {

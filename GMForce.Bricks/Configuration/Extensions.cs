@@ -1,9 +1,7 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 
 namespace GMForce.Bricks.Configuration;
 
-[ExcludeFromCodeCoverage]
 public static class Extensions
 {
     extension(IConfiguration configuration)

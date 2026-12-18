@@ -1,10 +1,8 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using FluentValidation;
+﻿using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace GMForce.Bricks.Initialization.Http;
 
-[ExcludeFromCodeCoverage]
 internal static class ValidationExtensions
 {
     internal static void UseCamelCasePropertyNames() => ValidatorOptions.Global.PropertyNameResolver = CamelCaseResolver.ResolvePropertyName;

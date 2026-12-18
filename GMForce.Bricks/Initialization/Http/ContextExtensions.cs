@@ -1,5 +1,4 @@
-﻿using System.Diagnostics.CodeAnalysis;
-using FluentValidation.Results;
+﻿using FluentValidation.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,7 +6,6 @@ using ValidationException = FluentValidation.ValidationException;
 
 namespace GMForce.Bricks.Initialization.Http;
 
-[ExcludeFromCodeCoverage]
 internal static class ContextExtensions
 {
     extension(HttpContext httpContext)
