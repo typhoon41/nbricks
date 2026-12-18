@@ -2,6 +2,7 @@
 	<PropertyGroup>
 		<Authors>Nikola Dragićević</Authors>
 		<PackageId>GMForce.Bricks</PackageId>
+		<Version>1.0.0</Version>
 		<Product>NBricks</Product>
 		<Description>Utilities for .Net based applications.</Description>
 		<PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
