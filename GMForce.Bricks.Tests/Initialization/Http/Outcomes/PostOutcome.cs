@@ -5,6 +5,6 @@ internal sealed record PostOutcome(Greeting Received, string RequestReferrer, bo
 {
     internal static PostOutcome Expected => new(Greeting.Hello, Addresses.Referrer.ToString(), false);
 
-    internal static PostOutcome Of(Greeting received, FakeMessageHandler handler, HttpClient client) => new(received,
+    internal static PostOutcome Of(Greeting received, HttpMessageHandler handler, HttpClient client) => new(received,
         handler.SentRequest?.Headers.Referrer?.ToString() ?? string.Empty, client.DefaultRequestHeaders.Referrer is not null);
 }

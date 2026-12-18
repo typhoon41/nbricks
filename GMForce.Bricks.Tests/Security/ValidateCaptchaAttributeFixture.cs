@@ -38,7 +38,7 @@ internal sealed class ValidateCaptchaAttributeFixture
     [TestCaseSource(typeof(GoogleAssessmentSource), nameof(GoogleAssessmentSource.Cases))]
     public async Task FollowGoogleAssessment(GoogleAssessmentData row)
     {
-        using var handler = new FakeMessageHandler(CaptchaAnswer.Json(row.TokenValid, row.Score));
+        using var handler = JsonHandler.Answering(CaptchaAnswer.Json(row.TokenValid, row.Score));
         using var client = new HttpClient(handler);
         var factory = FactoryOf(client);
         var context = new ActionExecutingContextBuilder().WithHeaders(CaptchaHeaders.Complete).Build();
@@ -52,7 +52,7 @@ internal sealed class ValidateCaptchaAttributeFixture
     [Test]
     public async Task SendAssessmentToGoogle()
     {
-        using var handler = new FakeMessageHandler(CaptchaAnswer.Json(true, Scores.AboveThreshold));
+        using var handler = JsonHandler.Answering(CaptchaAnswer.Json(true, Scores.AboveThreshold));
         using var client = new HttpClient(handler);
         var context = new ActionExecutingContextBuilder().WithHeaders(CaptchaHeaders.Complete).Build();
 

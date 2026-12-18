@@ -41,7 +41,7 @@ GMForce.Bricks/
 └── Security/           ValidateCaptchaAttribute (reCAPTCHA Enterprise, Production only)
 GMForce.Bricks.Tests/   Fixtures mirroring the library folders, with Sources/ and Outcomes/ beside them,
                         Arrangement/ (builders, code books, stubs) and the ShouldEqual comparison in Comparison/.
-                        Collaborators are faked with FakeItEasy; Arrangement/Fakes holds only what it cannot fake.
+                        Collaborators are faked with FakeItEasy.
 ```
 
 How a consumer runs an API:
