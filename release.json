@@ -1,0 +1,5 @@
+{
+  "units": [
+    { "name": "GMForce.Bricks", "type": "nuget", "projects": ["GMForce.Bricks/GMForce.Bricks.csproj"] }
+  ]
+}
