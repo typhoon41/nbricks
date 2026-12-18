@@ -2,8 +2,9 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
 using FluentValidation;
-using FluentValidation.AspNetCore;
 using GMForce.Bricks.Initialization.Filters;
+using GMForce.Bricks.Initialization.Http;
+using MicroElements.AspNetCore.OpenApi.FluentValidation;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,32 +14,36 @@ namespace GMForce.Bricks.Initialization.Injection;
 public static class MvcExtensions
 {
     private static readonly IEnumerable<Func<FilterCollection, IFilterMetadata>> DefaultFilters = [
+        filters => filters.Add<FluentValidationFilter>(),
         filters => filters.Add<DomainConflictFilter>(),
         filters => filters.Add<RollbackTransactionFilter>(),
         filters => filters.Add<TransactionFilter>()
     ];
 
-    public static IMvcBuilder AddMvc(this IServiceCollection services, IEnumerable<Func<FilterCollection, IFilterMetadata>> filters,
-        IEnumerable<JsonConverter> converters, params Assembly[] assemblies)
+    extension(IServiceCollection services)
     {
-        var result = services.AddControllers(options =>
+        public IMvcBuilder AddMvc(IEnumerable<Func<FilterCollection, IFilterMetadata>> filters, IEnumerable<JsonConverter> converters,
+            params Assembly[] assemblies)
         {
-            foreach (var filter in filters.Union(DefaultFilters))
+            var result = services.AddControllers(options =>
             {
-                _ = filter(options.Filters);
-            }
-        })
-        .AddJsonOptions(opt =>
-        {
-            foreach (var converter in converters)
+                foreach (var filter in filters.Union(DefaultFilters))
+                {
+                    _ = filter(options.Filters);
+                }
+            })
+            .AddJsonOptions(options =>
             {
-                opt.JsonSerializerOptions.Converters.Add(converter);
-            }
-        })
-        .ConfigureApiBehaviorOptions(options => options.SuppressMapClientErrors = true);
-        _ = services.AddFluentValidationAutoValidation()
-            .AddFluentValidationClientsideAdapters()
-            .AddValidatorsFromAssemblies(assemblies);
-        return result;
+                foreach (var converter in converters)
+                {
+                    options.JsonSerializerOptions.Converters.Add(converter);
+                }
+            })
+            .ConfigureApiBehaviorOptions(options => options.SuppressMapClientErrors = true);
+            _ = services.AddValidatorsFromAssemblies(assemblies);
+            _ = services.AddFluentValidationRulesToOpenApi();
+            ValidationExtensions.UseCamelCasePropertyNames();
+            return result;
+        }
     }
 }

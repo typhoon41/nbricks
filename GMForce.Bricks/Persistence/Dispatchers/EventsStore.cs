@@ -1,4 +1,4 @@
-using GMForce.NDDD.Contracts;
+﻿using GMForce.NDDD.Contracts;
 
 namespace GMForce.Bricks.Persistence.Dispatchers;
 

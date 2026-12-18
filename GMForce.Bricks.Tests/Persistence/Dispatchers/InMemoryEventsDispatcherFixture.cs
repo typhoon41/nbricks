@@ -1,30 +1,18 @@
-﻿using FakeItEasy;
-using GMForce.Bricks.Persistence.Dispatchers;
+﻿using GMForce.Bricks.Persistence.Dispatchers;
 using GMForce.Bricks.Persistence.Dispatchers.Storage;
-using GMForce.NDDD.Contracts;
-using NUnit.Framework;
 
 namespace GMForce.Bricks.Tests.Persistence.Dispatchers;
 
 internal sealed class InMemoryEventsDispatcherFixture
 {
-    private IHoldDispatcherStorage _storage = null!;
-    private InMemoryEventsDispatcher _dispatcher = null!;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _storage = A.Fake<IHoldDispatcherStorage>();
-        _dispatcher = new InMemoryEventsDispatcher(_storage);
-    }
-
     [Test]
-    public async Task DispatchEnqueuesToStorage()
+    public async Task QueueDispatchedEvent()
     {
-        var domainEvent = A.Fake<IDomainEvent>();
+        var storage = new InMemoryStorage();
+        await new InMemoryEventsDispatcher(storage).Dispatch(new TestDomainEvent(EventNames.Booked));
 
-        await _dispatcher.Dispatch(domainEvent);
+        var queued = await storage.Dequeue(TestContext.CurrentContext.CancellationToken);
 
-        A.CallTo(() => _storage.EnqueueAsync(domainEvent)).MustHaveHappenedOnceExactly();
+        queued.ShouldEqual<IDomainEvent>(new TestDomainEvent(EventNames.Booked));
     }
 }

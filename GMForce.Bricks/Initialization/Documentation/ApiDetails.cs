@@ -1,8 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿namespace GMForce.Bricks.Initialization.Documentation;
 
-namespace GMForce.Bricks.Initialization.Documentation;
-
-[ExcludeFromCodeCoverage]
 public record ApiDetails
 {
     public string Description { get; set; } = string.Empty;

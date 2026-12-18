@@ -1,70 +1,46 @@
-﻿using System.Net;
-using System.Text.Json;
+﻿using System.Text.Json;
 using GMForce.Bricks.Initialization.Http;
-using GMForce.Bricks.Tests.Arrangement;
-using NUnit.Framework;
-using Shouldly;
+using GMForce.Bricks.Tests.Initialization.Http.Outcomes;
+using GMForce.Bricks.Tests.Initialization.Http.Sources;
 
 namespace GMForce.Bricks.Tests.Initialization.Http;
 
 internal sealed class ClientExtensionsFixture
 {
-    private static JsonSerializerOptions CamelCase => new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+    private static string HelloJson => JsonSerializer.Serialize(Greeting.Hello, JsonSerializerOptions.Web);
 
     [Test]
-    public async Task PostWithResponseAsyncSuccessDeserializes()
+    public async Task SendReferrerOnRequestOnly()
     {
-        using var client = FakeMessageHandler.ClientWith(JsonSerializer.Serialize(new { value = "ok" }, CamelCase));
+        using var handler = new FakeMessageHandler(HelloJson);
+        using var client = new HttpClient(handler, disposeHandler: false);
 
-        var result = await client.PostWithResponseAsync<string, JsonElement>("http://test.example/api", "data");
+        var received = await client.PostWithResponse<Greeting, Greeting>(Addresses.Api, Greeting.Hello, Addresses.Referrer,
+            TestContext.CurrentContext.CancellationToken);
 
-        result.GetProperty("value").GetString().ShouldBe("ok");
+        PostOutcome.Of(received, handler, client).ShouldEqual(PostOutcome.Expected);
     }
 
     [Test]
-    public async Task PostWithResponseAsyncWithReferrerSetsHeader()
+    public async Task ReadBodylessPostResponse()
     {
-        using var client = FakeMessageHandler.ClientWith(JsonSerializer.Serialize(new { value = "ok" }, CamelCase));
-        var referrer = new Uri("https://referrer.example");
+        using var handler = new FakeMessageHandler(HelloJson);
+        using var client = new HttpClient(handler, disposeHandler: false);
 
-        _ = await client.PostWithResponseAsync<string, JsonElement>("http://test.example/api", "data", referrer);
+        var received = await client.PostBodylessResponse<Greeting>(Addresses.Api, TestContext.CurrentContext.CancellationToken);
 
-        client.DefaultRequestHeaders.Referrer.ShouldBe(referrer);
+        received.ShouldEqual(Greeting.Hello);
     }
 
-    [Test]
-    public async Task PostWithResponseAsyncFailureStatusThrows()
+    [TestCaseSource(typeof(FailedResponseSource), nameof(FailedResponseSource.Cases))]
+    public async Task RejectFailedResponse(FailedResponseData row)
     {
-        using var client = FakeMessageHandler.ClientWith("{}", HttpStatusCode.BadRequest);
+        using var handler = new FakeMessageHandler(row.Json, row.Status);
+        using var client = new HttpClient(handler, disposeHandler: false);
 
-        Task act()
-        {
-            return client.PostWithResponseAsync<string, JsonElement>("http://test.example/api", "data");
-        }
+        var failure = await Failure.Of(() => client.PostWithResponse<Greeting, Greeting>(Addresses.Api, Greeting.Hello,
+            cancellationToken: TestContext.CurrentContext.CancellationToken));
 
-        await Should.ThrowAsync<HttpRequestException>(act);
-    }
-
-    [Test]
-    public async Task PostWithResponseAsyncNullBodyThrows()
-    {
-        using var client = FakeMessageHandler.ClientWith("null");
-
-        Task act()
-        {
-            return client.PostWithResponseAsync<string, string>("http://test.example/api", "data");
-        }
-
-        await Should.ThrowAsync<InvalidOperationException>(act);
-    }
-
-    [Test]
-    public async Task PostBodylessResponseAsyncSuccessDeserializes()
-    {
-        using var client = FakeMessageHandler.ClientWith(JsonSerializer.Serialize(new { value = "ok" }, CamelCase));
-
-        var result = await client.PostBodylessResponseAsync<JsonElement>("http://test.example/api");
-
-        result.GetProperty("value").GetString().ShouldBe("ok");
+        failure.ShouldEqual(row.Expected);
     }
 }

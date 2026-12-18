@@ -1,9 +1,6 @@
-﻿using GMForce.NDDD.Contracts;
+﻿namespace GMForce.Bricks.Tests.Arrangement.Stubs;
 
-namespace GMForce.Bricks.Tests.Arrangement.Stubs;
-
-internal sealed class TestDomainEvent : IDomainEvent
+internal sealed record TestDomainEvent(string Name) : IDomainEvent
 {
-    public string Name => "TestEvent";
-    public object Data => new();
+    public object Data => Name;
 }

@@ -11,22 +11,40 @@ internal sealed class ActionExecutingContextBuilder
 {
     private readonly ModelStateDictionary _modelState = new();
     private readonly DefaultHttpContext _httpContext = new();
+    private readonly Dictionary<string, object?> _arguments = [];
 
-    internal ActionExecutingContextBuilder WithInvalidModelState()
+    internal ActionExecutingContextBuilder WithModelState(bool valid)
     {
-        _modelState.AddModelError("key", "error");
+        if (!valid)
+        {
+            _modelState.AddModelError("key", "error");
+        }
+
         return this;
     }
 
-    internal ActionExecutingContextBuilder WithHeader(string key, string value)
+    internal ActionExecutingContextBuilder WithHeaders(IReadOnlyDictionary<string, string> headers)
     {
-        _httpContext.Request.Headers[key] = value;
+        foreach (var (key, value) in headers)
+        {
+            _httpContext.Request.Headers[key] = value;
+        }
+
         return this;
     }
 
-    internal ActionExecutingContext Build()
+    internal ActionExecutingContextBuilder WithServices(IServiceProvider services)
     {
-        var actionContext = new ActionContext(_httpContext, new RouteData(), new ActionDescriptor(), _modelState);
-        return new ActionExecutingContext(actionContext, [], new Dictionary<string, object?>(), null!);
+        _httpContext.RequestServices = services;
+        return this;
     }
+
+    internal ActionExecutingContextBuilder WithArgument(string name, object? value)
+    {
+        _arguments[name] = value;
+        return this;
+    }
+
+    internal ActionExecutingContext Build() =>
+        new(new ActionContext(_httpContext, new RouteData(), new ActionDescriptor(), _modelState), [], _arguments, new object());
 }

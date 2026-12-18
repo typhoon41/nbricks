@@ -3,6 +3,7 @@ using Autofac.Core.Resolving.Pipeline;
 using Microsoft.Extensions.Logging;
 
 namespace GMForce.Bricks.Initialization.Middlewares;
+
 internal class AutofacExceptionMiddleware : IResolveMiddleware
 {
     public PipelinePhase Phase => PipelinePhase.Activation;

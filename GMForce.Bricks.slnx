@@ -12,6 +12,7 @@
     <File Path="Directory.Packages.props" />
     <File Path="LICENSE" />
     <File Path="README.md" />
+    <File Path="release.json" />
   </Folder>
   <Project Path="GMForce.Bricks/GMForce.Bricks.csproj" />
   <Project Path="GMForce.Bricks.Tests/GMForce.Bricks.Tests.csproj" />

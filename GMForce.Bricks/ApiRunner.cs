@@ -57,6 +57,7 @@ public class ApiRunner : ApplicationRunner
             var builder = RequiredBuilder;
             configureServices(builder);
             builder.Services.AddHttpsSecurity();
+            builder.Services.AddExceptionHandlers();
             _ = builder.Services.AddHttpContextAccessor();
             _ = builder.Services.AddRouting(options => options.LowercaseUrls = true);
             // Must be PostConfigure due to: https://github.com/aspnet/Mvc/issues/7858
@@ -71,13 +72,12 @@ public class ApiRunner : ApplicationRunner
         _configure = (application) =>
         {
             var builder = RequiredBuilder;
-            application.UseExceptionsHandler();
+            application.UseExceptionHandlers();
             _ = application.UseHttpsRedirection();
             preconfigureApplication?.Invoke(builder, application);
             _ = application.UseRouting();
             _ = application.MapControllers();
             configureApplication(builder, application);
-            application.ConfigureFluentValidation();
         };
 
         return this;

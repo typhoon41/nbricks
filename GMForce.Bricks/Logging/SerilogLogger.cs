@@ -3,6 +3,7 @@ using System.Globalization;
 using GMForce.Bricks.Configuration;
 using GMForce.Bricks.Persistence.Handlers;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Serilog;
 using Serilog.Events;
@@ -16,11 +17,13 @@ internal class SerilogLogger
     private readonly string _logFilePath;
     private readonly LogEventLevel _defaultLogLevel;
     private readonly bool _isDevelopment;
+    private readonly IConfiguration _configuration;
 
-    internal SerilogLogger(WebApplicationBuilder? builder)
+    internal SerilogLogger(WebApplicationBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
 
+        _configuration = builder.Configuration;
         _isDevelopment = builder.Environment.IsDevelopment();
         _defaultLogLevel = _isDevelopment ? LogEventLevel.Debug : LogEventLevel.Warning;
         _logFilePath = builder.Configuration.ResolveFrom<string>("LogPath");
@@ -35,7 +38,7 @@ internal class SerilogLogger
             .MinimumLevel.Debug()
             .MinimumLevel.Override("Microsoft", _defaultLogLevel)
             .MinimumLevel.Override("Microsoft.EntityFrameworkCore", _defaultLogLevel)
-            .ReadFrom.Configuration(ConfigurationRetriever.Current);
+            .ReadFrom.Configuration(_configuration);
 
         if (_isDevelopment)
         {

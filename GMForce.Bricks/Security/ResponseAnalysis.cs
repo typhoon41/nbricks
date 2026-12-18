@@ -1,4 +1,5 @@
 ﻿namespace GMForce.Bricks.Security;
+
 public record ResponseAnalysis
 {
     public double Score { get; set; }

@@ -1,101 +1,97 @@
-# CLAUDE.md
+# AGENTS.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to agents when working with code in this repository.
 
-## Overview
+## What this is
 
-**GMForce.Bricks** is a NuGet utility library for .NET 10 ASP.NET Core applications. It wires up Autofac DI, FluentValidation, EF Core, Serilog, OpenTelemetry, and Swagger into a fluent bootstrap API. It is consumed by other projects — it is not a runnable application itself.
+`GMForce.Bricks`: a NuGet library that bootstraps ASP.NET Core 11 APIs. It wires Autofac, FluentValidation, EF Core,
+Serilog, OpenTelemetry, problem details and the built-in OpenAPI generator into one runner. It is consumed by other
+projects and is not a runnable application itself.
 
-## Build Commands
+NuGet: `https://www.nuget.org/packages/GMForce.Bricks`
+Repo: `https://github.com/typhoon41/nbricks`
 
-```bash
-# Restore (lock file enforced)
-dotnet restore
+## Commands
 
-# Build
-dotnet build --configuration Release --no-incremental
-
-# Pack NuGet
-dotnet pack --configuration Release -p:Version=<version>
+```sh
+dotnet restore --locked-mode                          # fails when the library's packages.lock.json is out of date
+dotnet build --configuration Release --no-restore     # warnings are errors
+dotnet test --configuration Release --no-build        # NUnit, GMForce.Bricks.Tests
+dotnet pack GMForce.Bricks --configuration Release    # local check only; CI packs the release
 ```
 
-`TreatWarningsAsErrors=true` is set globally — the build will fail on any warning.  
-Package versions are centrally managed in `Directory.Packages.props`; never add a `Version` attribute to a `<PackageReference>` in the `.csproj`.
+CI runs the same restore, build and test (`Deployment/Templates/build.yaml`) before the toolkit packs the package.
 
 ## Architecture
 
-### Bootstrap Flow
-
-Consumer apps call `new ApiRunner().RunWith(options)` after chaining three configuration steps:
-
 ```
-ApiRunner
-  .ConfigureContainer(...)    // Autofac ContainerBuilder wiring
-  .ConfigureServices(...)     // IServiceCollection registration
-  .ConfigureApplication(...)  // IApplicationBuilder middleware pipeline
+GMForce.Bricks/
+├── ApiRunner.cs, ApplicationRunner.cs   The runner: Serilog bootstrap, Autofac, services, pipeline
+├── Configuration/      ResolveFrom<T>(section), DeveloperContact
+├── Initialization/
+│   ├── Documentation/  DescribeWith(OpenApiSettings) and MapApiDocumentation: OpenAPI + Swagger UI outside Production
+│   ├── Exceptions/     ValidationExceptionHandler (400), UnexpectedExceptionHandler (500), as IExceptionHandler
+│   ├── Filters/        FluentValidationFilter, DomainConflictFilter (409), TransactionFilter, RollbackTransactionFilter
+│   ├── Injection/      AddMvc, Autofac registration helpers, OrmModule, FiltersModule
+│   ├── Middlewares/    LocalizationMiddleware, AutofacExceptionMiddleware
+│   └── AspireExtensions.cs, HealthProbeFilter.cs   Native tracing and metrics, OTLP export, health endpoints
+├── Logging/            SerilogLogger (main and audit file sinks), ISendEmail
+├── Persistence/        BaseDbContext, EntityFrameworkUnitOfWork, event dispatchers and the audit handler
+├── Requests/           Paginated request and response
+└── Security/           ValidateCaptchaAttribute (reCAPTCHA Enterprise, Production only)
+GMForce.Bricks.Tests/   Fixtures mirroring the library folders, with Sources/ and Outcomes/ beside them,
+                        Arrangement/ (builders, code books, stubs) and the ShouldEqual comparison in Comparison/.
+                        Collaborators are faked with FakeItEasy; Arrangement/Fakes holds only what it cannot fake.
 ```
 
-`ApiRunner` extends the abstract `ApplicationRunner`, which owns the `WebApplicationBuilder`, bootstraps Serilog, and calls the template method `OnApplicationRun()`. The Autofac pipeline automatically wraps every component with `AutofacExceptionMiddleware`.
+How a consumer runs an API:
 
-### Assembly Discovery
+```csharp
+new ApiRunner()
+    .ConfigureContainer((builder, container) => ...)   // Autofac; every component gets AutofacExceptionMiddleware
+    .ConfigureServices(builder =>
+    {
+        builder.Services.AddMvc(filters, converters, assemblies);
+        builder.Services.AddOpenApi(settings.ApiDetails.Version, options => options.DescribeWith(settings));
+    })
+    .ConfigureApplication((builder, application) => application.MapApiDocumentation(settings.ApiDetails))
+    .RunWith(options);
+```
 
-`AssemblyFinder(projectPrefix)` provides `Assembly.Load("{prefix}.Api")` and `Assembly.Load("{prefix}.Infrastructure")` by convention. Pass it to `MvcExtensions.AddMvc()` and Autofac bulk registration helpers.
+- **Validation**: `AddMvc` registers the validators of the given assemblies and `FluentValidationFilter`, which runs
+  `ValidateAsync` (so `MustAsync` rules work) on every action argument with a validator and answers a 400
+  `ValidationProblemDetails` with camelCase keys. FluentValidation.AspNetCore is not used: it is deprecated.
+- **Errors**: problem details through `IProblemDetailsService`. A `ValidationException` thrown past the filter is a 400;
+  anything else is a 500 whose detail shows only in Development, and outside Development the developer
+  (`DeveloperContact`) is emailed through `ISendEmail`. A failed email is logged and never replaces the 500.
+- **OpenAPI**: the consumer calls `AddOpenApi` itself, because the ASP.NET Core source generator adds XML comments only
+  to calls in the project that makes them, and that project references `Microsoft.AspNetCore.OpenApi` directly (its
+  build targets enable the generator's interceptors). Documents are served at `/swagger/{version}/swagger.json` and
+  the Swagger UI at `/api`, outside Production.
+- **Telemetry**: traces from the `Microsoft.AspNetCore` and `System.Net.Http` sources and the native ASP.NET Core,
+  Kestrel, HttpClient and runtime meters; health probes are dropped from traces by `HealthProbeFilter`. OTLP export is
+  on when `OTEL_EXPORTER_OTLP_ENDPOINT` is configured. `/health` and `/alive` are mapped in Development only.
+- **Persistence**: `BaseDbContext.SaveChangesAsync` dispatches the domain events of saved `EntityDto` records, then
+  publishes queued integration events. `TransactionFilter` saves after an action without exception, failure status
+  or invalid model; `RollbackTransactionFilter` cancels saving on an invalid model.
+- **Logging**: Serilog reads the host configuration; `LogPath` is required. The audit log holds only
+  `AuditEventsHandler` entries.
 
-### Dependency Injection Helpers (`Initialization/Injection/`)
+## Editing
 
-`AutofacBuilderExtensions` provides shorthand Autofac registration methods:
-- `DefaultInterfaceRegistration<T>` — registers as implemented interfaces, `InstancePerLifetimeScope`
-- `AncestorRegistration<TDerived, TBase>` — registers derived as base, scoped
-- `RegisterAllImplementationsIn(assembly, interfaceType)` — bulk-registers all types implementing an interface from an assembly
-- `RegisterPrincipal` — resolves `ClaimsPrincipal` from `IHttpContextAccessor`
+- Every public type and member is API of a published package. Renaming, removing or changing the behavior of one, or
+  dropping a target framework, is a breaking change (`feat!:` / `fix!:`), released as a major version. Extension
+  classes use C# 14 extension blocks under their existing class names, which keeps them binary compatible.
+- Code and tests follow the `code-design`, `dotnet`, `testing` and `nunit` skills of the `conventions@toolkit` plugin.
+  `.editorconfig` and the analyzers (every rule on, warnings as errors, banned symbols) enforce the style.
+- `Directory.Build.props` below its project values, `Directory.Build.targets`, `.editorconfig` and `BannedSymbols*.txt`
+  come from the toolkit template: change them there and run `/conventions:dotnet-build` here.
+- Package versions live only in `Directory.Packages.props`.
 
-Autofac **modules** to load in consumer apps:
-- `OrmModule<TDbContext>` — registers EF Core `DbContext` and `IUnitOfWork`
-- `FiltersModule` — registers `DomainConflictFilter`, `TransactionFilter` and `RollbackTransactionFilter`
+## Releasing
 
-`MvcExtensions.AddMvc(filters, converters, assemblies)` wires FluentValidation auto-validation, the transaction filters and `DomainConflictFilter` (a `DomainConflictException` subclass thrown by an action becomes a 409 instead of a 500) globally.
-
-### Persistence (`Persistence/`)
-
-`BaseDbContext` overrides `SaveChangesAsync` to gather domain events from `EntityDto` entities (via `GMForce.NDDD`), dispatch them via `IDispatchEvents`, then publish queued integration events via `IStoreEvents`. Subclasses must implement `CurrentAssembly` — this assembly is scanned for `IEntityTypeConfiguration` implementations and all `EntityDto` subclasses.
-
-`EntityFrameworkUnitOfWork<T>` implements `IUnitOfWork`. `CancelSaving()` suppresses the next `SaveChangesAsync` call.
-
-**Transaction filter pair**: `TransactionFilter` calls `IUnitOfWork.SaveChangesAsync()` after a successful action (2xx, no exception, valid model state). `RollbackTransactionFilter` cancels saving on failure.
-
-**Event infrastructure**:
-- `InMemoryEventsDispatcher` enqueues domain events into `IHoldDispatcherStorage`
-- `EventsStore` queues integration events and publishes them through `IDispatchEvents`
-- `AuditEventsHandler` logs `IAuditUser` events to a dedicated audit log sink
-
-### Logging (`Logging/`)
-
-`SerilogLogger` configures two file sinks with daily rolling:
-- Main log — excludes `AuditEventsHandler` source
-- Audit log — includes only `AuditEventsHandler` source (file path derived by replacing `.log` with `audit-.log`)
-
-In Development, an additional OpenTelemetry sink is added. Log level is `Debug` in Development, `Warning` in Production.
-
-The log file path must be provided in `appsettings.json` under the key `LogPath`.
-
-### Observability (`Initialization/AspireExtensions.cs`)
-
-`UseAspireServiceDiscovery()` configures:
-- OpenTelemetry metrics (ASP.NET Core, HTTP client, runtime) and traces (with health check path filtering)
-- Standard resilience handlers on all `HttpClient` instances
-- Aspire service discovery on all `HttpClient` instances
-- Health check endpoints `/health` and `/alive` (exposed in Development only)
-
-### Security
-
-`ValidateCaptchaAttribute` (action filter) validates Google reCAPTCHA Enterprise tokens from `Captcha` and `CaptchaAction` request headers. Validation is **skipped in non-production** environments. Requires `CaptchaSettings` (with `ClientKey`, `ApiKey`, `ProjectName` and an optional `Referrer`, sent as the Referer header for referrer-restricted API keys) to be registered in DI. The API key goes to Google in the `X-goog-api-key` header, never in the URL (HttpClient logs and traces record URLs), and the call times out after 10 seconds.
-
-`DeveloperContact` (registered in DI) receives an email notification via `ISendEmail` whenever an unhandled exception occurs in non-development environments.
-
-### Configuration
-
-`configuration.ResolveFrom<T>("SectionName")` — typed config section accessor that throws `InvalidOperationException` if the section is absent.
-
-## Deployment
-
-CI/CD is Azure Pipelines (`Deployment/azure-pipelines.yml`). Merges to `main` trigger a build; NuGet publish requires manual approval. Version is set in the pipeline variable `applicationVersion`. The library is built as a portable `net10.0` package — no runtime identifier is set.
+Released through the toolkit `release/` tooling (github.com/typhoon41/toolkit), configured by `release.json` and
+`Deployment/azure-pipelines.yml`. Commit and PR conventions and the version-bump flow are owned by the
+`conventional-commits` and `toolkit-release` skills of the `conventions@toolkit` plugin; follow them instead of a copy
+here. In short: bump `<Version>` in `GMForce.Bricks/GMForce.Bricks.csproj` through a PR; after approval the pipeline
+publishes to nuget.org and creates the `v<version>` tag and GitHub release.

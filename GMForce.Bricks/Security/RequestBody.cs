@@ -1,4 +1,5 @@
 ﻿namespace GMForce.Bricks.Security;
+
 internal record RequestBody
 {
     public string Token { get; set; } = string.Empty;

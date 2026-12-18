@@ -1,28 +1,14 @@
-﻿using FakeItEasy;
-using GMForce.Bricks.Persistence.Dispatchers;
-using GMForce.NDDD.Contracts;
-using NUnit.Framework;
-using Shouldly;
+﻿using GMForce.Bricks.Persistence.Dispatchers;
 
 namespace GMForce.Bricks.Tests.Persistence.Dispatchers;
 
 internal sealed class NoEventsDispatcherFixture
 {
-    private NoEventsDispatcher _dispatcher = null!;
-
-    [SetUp]
-    public void SetUp() => _dispatcher = new NoEventsDispatcher();
-
     [Test]
-    public async Task DispatchCompletesSuccessfully()
+    public void DiscardEventsAtOnce()
     {
-        var domainEvent = A.Fake<IDomainEvent>();
+        var dispatch = new NoEventsDispatcher().Dispatch(new TestDomainEvent(EventNames.Booked));
 
-        Task act()
-        {
-            return _dispatcher.Dispatch(domainEvent);
-        }
-
-        await Should.NotThrowAsync(act);
+        dispatch.IsCompletedSuccessfully.ShouldEqual(true);
     }
 }

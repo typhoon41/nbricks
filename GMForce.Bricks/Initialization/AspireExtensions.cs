@@ -1,10 +1,11 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
-using OpenTelemetry.Metrics;
+using OpenTelemetry;
 using OpenTelemetry.Trace;
 
 namespace GMForce.Bricks.Initialization;
@@ -12,51 +13,59 @@ namespace GMForce.Bricks.Initialization;
 [ExcludeFromCodeCoverage]
 internal static class AspireExtensions
 {
-    private const string HealthEndpointPath = "/health";
-    private const string AlivenessEndpointPath = "/alive";
+    private const string LiveTag = "live";
+    private const string OtlpEndpointSetting = "OTEL_EXPORTER_OTLP_ENDPOINT";
+    private static readonly PathString HealthEndpointPath = "/health";
+    private static readonly PathString AlivenessEndpointPath = "/alive";
 
-    internal static void UseAspireServiceDiscovery(this IHostApplicationBuilder builder)
+    /// <summary>ASP.NET Core and HttpClient trace and measure natively in .NET 11: no instrumentation packages.</summary>
+    private static readonly string[] TracingSources = ["Microsoft.AspNetCore", "System.Net.Http"];
+    private static readonly string[] Meters =
+        ["Microsoft.AspNetCore.Hosting", "Microsoft.AspNetCore.Server.Kestrel", "System.Net.Http", "System.Runtime"];
+
+    extension(IHostApplicationBuilder builder)
     {
-        builder.Services.AddOpenTelemetry()
-            .WithMetrics(metrics => metrics.AddAspNetCoreInstrumentation()
-                .AddHttpClientInstrumentation()
-                .AddRuntimeInstrumentation())
-            .WithTracing(tracing => tracing.AddSource(builder.Environment.ApplicationName)
-                .AddAspNetCoreInstrumentation(tracing =>
-                    // Exclude health check requests from tracing
-                    tracing.Filter = context =>
-                        !context.Request.Path.StartsWithSegments(HealthEndpointPath, StringComparison.InvariantCultureIgnoreCase) &&
-                        !context.Request.Path.StartsWithSegments(AlivenessEndpointPath, StringComparison.InvariantCultureIgnoreCase))
-                .AddHttpClientInstrumentation());
-        _ = builder.Services.AddHealthChecks().AddCheck("self", () => HealthCheckResult.Healthy(), ["live"]);
-        _ = builder.Services.AddServiceDiscovery();
-
-        _ = builder.Services.ConfigureHttpClientDefaults(http =>
+        internal void UseAspireServiceDiscovery()
         {
-            // Turn on resilience by default
-            _ = http.AddStandardResilienceHandler();
-
-            // Turn on service discovery by default
-            _ = http.AddServiceDiscovery();
-        });
-    }
-
-    internal static WebApplication MapDefaultEndpoints(this WebApplication application)
-    {
-        // Adding health checks endpoints to applications in non-development environments has security implications.
-        // See https://aka.ms/dotnet/aspire/healthchecks for details before enabling these endpoints in non-development environments.
-        if (application.Environment.IsDevelopment())
-        {
-            // All health checks must pass for app to be considered ready to accept traffic after starting
-            _ = application.MapHealthChecks("/health");
-
-            // Only health checks tagged with the "live" tag must pass for app to be considered alive
-            _ = application.MapHealthChecks("/alive", new HealthCheckOptions
+            var telemetry = builder.Services.AddOpenTelemetry()
+                .WithMetrics(metrics => metrics.AddMeter(Meters))
+                .WithTracing(tracing => tracing.AddSource(builder.Environment.ApplicationName)
+                    .AddSource(TracingSources)
+                    .AddProcessor(new HealthProbeFilter(HealthEndpointPath, AlivenessEndpointPath)));
+            if (!string.IsNullOrWhiteSpace(builder.Configuration[OtlpEndpointSetting]))
             {
-                Predicate = r => r.Tags.Contains("live")
+                _ = telemetry.UseOtlpExporter();
+            }
+
+            _ = builder.Services.AddHealthChecks().AddCheck("self", () => HealthCheckResult.Healthy(), [LiveTag]);
+            _ = builder.Services.AddServiceDiscovery();
+            _ = builder.Services.ConfigureHttpClientDefaults(http =>
+            {
+                _ = http.AddStandardResilienceHandler();
+                _ = http.AddServiceDiscovery();
             });
         }
+    }
 
-        return application;
+    extension(WebApplication application)
+    {
+        /// <summary>
+        /// Health endpoints have security implications outside Development (https://aka.ms/dotnet/aspire/healthchecks).
+        /// Every check must pass for <c>/health</c>; only those tagged "live" for <c>/alive</c>.
+        /// </summary>
+        internal WebApplication MapDefaultEndpoints()
+        {
+            if (!application.Environment.IsDevelopment())
+            {
+                return application;
+            }
+
+            _ = application.MapHealthChecks(HealthEndpointPath).DisableHttpMetrics();
+            _ = application.MapHealthChecks(AlivenessEndpointPath, new HealthCheckOptions
+            {
+                Predicate = registration => registration.Tags.Contains(LiveTag)
+            }).DisableHttpMetrics();
+            return application;
+        }
     }
 }

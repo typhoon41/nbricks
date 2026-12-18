@@ -1,88 +1,51 @@
-﻿using System.Text.Json;
+﻿using System.Globalization;
+using System.Text.Json;
 using GMForce.Bricks.Initialization.Converters;
-using GMForce.Bricks.Tests.Arrangement.Codebooks;
-using NUnit.Framework;
-using Shouldly;
+using GMForce.Bricks.Tests.Initialization.Converters.Sources;
 
 namespace GMForce.Bricks.Tests.Initialization.Converters;
 
 internal sealed class DateOnlyJsonConverterFixture
 {
-    private static JsonSerializerOptions WithConverter() => new() { Converters = { new DateOnlyJsonConverter() } };
+    private static JsonSerializerOptions Options => new() { Converters = { new DateOnlyJsonConverter() } };
 
-    [TestCase(typeof(DateOnly), true)]
-    [TestCase(typeof(DateOnly?), true)]
-    [TestCase(typeof(DateTime), false)]
-    public void CanConvert(Type type, bool expected)
+    [TestCaseSource(typeof(ConvertibleTypeSource), nameof(ConvertibleTypeSource.Cases))]
+    public void ConvertOnlyDates(ConvertibleTypeData row) => new DateOnlyJsonConverter().CanConvert(row.Type).ShouldEqual(row.Expected);
+
+    [TestCaseSource(typeof(SupportedFormatSource), nameof(SupportedFormatSource.Cases))]
+    public void ReadEverySupportedFormat(string text) =>
+        JsonSerializer.Deserialize<DateOnly>(Dates.Json(text), Options).ShouldEqual(Dates.Expected);
+
+    [TestCaseSource(typeof(SupportedFormatSource), nameof(SupportedFormatSource.Cases))]
+    public void ReadEverySupportedOptionalFormat(string text) =>
+        JsonSerializer.Deserialize<DateOnly?>(Dates.Json(text), Options).ShouldEqual(Dates.Expected);
+
+    [TestCaseSource(typeof(InvalidDateSource), nameof(InvalidDateSource.Cases))]
+    public void RejectInvalidRequiredDate(string json)
     {
-        var converter = new DateOnlyJsonConverter();
+        Action act = () => JsonSerializer.Deserialize<DateOnly>(json, Options);
 
-        var result = converter.CanConvert(type);
-
-        result.ShouldBe(expected);
+        act.ShouldThrow<JsonException>();
     }
 
-    [TestCase(Dates.SlashFormat)]
-    [TestCase(Dates.DotFormat)]
-    [TestCase(Dates.ShortDotFormat)]
-    public void ReadNonNullableSupportsAllFormats(string format)
-    {
-        var result = JsonSerializer.Deserialize<DateOnly>($"\"{format}\"", WithConverter());
-
-        result.ShouldBe(Dates.ExpectedDate);
-    }
-
-    [TestCase("null")]
-    [TestCase("\"\"")]
-    [TestCase("\"2024-01-15\"")]
-    public void ReadNonNullableInvalidInputThrows(string json)
-    {
-        void act()
-        {
-            JsonSerializer.Deserialize<DateOnly>(json, WithConverter());
-        }
-
-        Should.Throw<JsonException>(act);
-    }
+    [TestCaseSource(typeof(MissingDateSource), nameof(MissingDateSource.Cases))]
+    public void ReadMissingOptionalDateAsNull(string json) => JsonSerializer.Deserialize<DateOnly?>(json, Options).ShouldEqual(null);
 
     [Test]
-    public void WriteNonNullableWritesString()
+    public void RejectUnsupportedOptionalFormat()
     {
-        var json = JsonSerializer.Serialize(Dates.ExpectedDate, WithConverter());
+        Action act = () => JsonSerializer.Deserialize<DateOnly?>(Dates.Json(Dates.UnsupportedFormat), Options);
 
-        json.ShouldNotBeNullOrEmpty();
+        act.ShouldThrow<JsonException>();
     }
 
-    [TestCase("null")]
-    [TestCase("\"\"")]
-    public void ReadNullableReturnsNullForEmptyOrNullToken(string json)
+    [TestCaseSource(typeof(WrittenDateSource), nameof(WrittenDateSource.Cases))]
+    public void WriteInCurrentCulture(WrittenDateData row)
     {
-        var result = JsonSerializer.Deserialize<DateOnly?>(json, WithConverter());
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(Cultures.Default);
 
-        result.ShouldBeNull();
-    }
+        var json = JsonSerializer.Serialize(row.Value, Options);
 
-    [Test]
-    public void ReadNullableValidFormatParses()
-    {
-        var result = JsonSerializer.Deserialize<DateOnly?>($"\"{Dates.SlashFormat}\"", WithConverter());
-
-        result.ShouldBe(Dates.ExpectedDate);
-    }
-
-    [Test]
-    public void WriteNullableNullWritesNullValue()
-    {
-        var json = JsonSerializer.Serialize<DateOnly?>(null, WithConverter());
-
-        json.ShouldBe("null");
-    }
-
-    [Test]
-    public void WriteNullableNonNullWritesString()
-    {
-        var json = JsonSerializer.Serialize<DateOnly?>(Dates.ExpectedDate, WithConverter());
-
-        json.ShouldNotBeNullOrEmpty();
+        json.ShouldEqual(row.Expected);
     }
 }

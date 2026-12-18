@@ -1,39 +1,42 @@
-﻿using Autofac.Core.Resolving.Pipeline;
+﻿using Autofac;
 using GMForce.Bricks.Initialization.Middlewares;
-using NUnit.Framework;
-using Shouldly;
+using GMForce.Bricks.Tests.Initialization.Middlewares.Outcomes;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
 
 namespace GMForce.Bricks.Tests.Initialization.Middlewares;
 
 internal sealed class AutofacExceptionMiddlewareFixture
 {
-    private AutofacExceptionMiddleware _middleware = null!;
-
-    [SetUp]
-    public void SetUp() => _middleware = new AutofacExceptionMiddleware();
-
     [Test]
-    public void PhaseIsActivation() => _middleware.Phase.ShouldBe(PipelinePhase.Activation);
-
-    [Test]
-    public void ExecuteNoExceptionCallsNext()
+    public void LogFailedActivation()
     {
-        var wasCalled = false;
-        void next(ResolveRequestContext _) => wasCalled = true;
+        var logger = new FakeLogger<AutofacExceptionMiddleware>();
+        using var container = Container(logger, _ => throw new InvalidOperationException("The connection string is missing."));
 
-        _middleware.Execute(null!, next);
+        var failure = Failure.Of(() => container.Resolve<ResolvedComponent>());
 
-        wasCalled.ShouldBeTrue();
+        new ActivationOutcome(failure, logger.Collector.GetSnapshot().Select(record => record.Message).ToList())
+            .ShouldEqual(ActivationOutcome.Failed);
     }
 
     [Test]
-    public void ExecuteExceptionThrownRethrows()
+    public void ActivateWithoutLogging()
     {
-        var exception = new InvalidOperationException("test");
-        void next(ResolveRequestContext _) => throw exception;
+        var logger = new FakeLogger<AutofacExceptionMiddleware>();
+        using var container = Container(logger, _ => new ResolvedComponent());
 
-        void act() => _middleware.Execute(null!, next);
+        var failure = Failure.Of(() => container.Resolve<ResolvedComponent>());
 
-        Should.Throw<InvalidOperationException>(act).Message.ShouldBe("test");
+        new ActivationOutcome(failure, logger.Collector.GetSnapshot().Select(record => record.Message).ToList())
+            .ShouldEqual(ActivationOutcome.Activated);
+    }
+
+    private static IContainer Container(FakeLogger<AutofacExceptionMiddleware> logger, Func<IComponentContext, ResolvedComponent> activator)
+    {
+        var builder = new ContainerBuilder();
+        _ = builder.RegisterInstance(logger).As<ILogger<AutofacExceptionMiddleware>>();
+        _ = builder.Register(activator).ConfigurePipeline(pipeline => pipeline.Use(new AutofacExceptionMiddleware()));
+        return builder.Build();
     }
 }

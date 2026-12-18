@@ -1,7 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Autofac;
 using GMForce.Bricks.Initialization.Filters;
-using GMForce.Bricks.Initialization.Injection;
 
 namespace GMForce.Bricks.Initialization.Injection.Modules;
 

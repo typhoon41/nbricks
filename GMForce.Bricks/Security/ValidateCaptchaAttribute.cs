@@ -1,4 +1,4 @@
-using GMForce.Bricks.Initialization.Http;
+﻿using GMForce.Bricks.Initialization.Http;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -68,7 +68,8 @@ public sealed class ValidateCaptchaAttribute : ActionFilterAttribute
                 Token = captchaHeader.First()!
             }
         };
-        var result = await httpClient.PostWithResponseAsync<Request, Response>(url, input, _settings.Referrer);
+        var result = await httpClient.PostWithResponse<Request, Response>(url, input, _settings.Referrer,
+            context.HttpContext.RequestAborted);
 
         if (result.Invalid(Threshold))
         {

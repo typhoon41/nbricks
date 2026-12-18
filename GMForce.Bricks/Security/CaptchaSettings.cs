@@ -1,4 +1,5 @@
 ﻿namespace GMForce.Bricks.Security;
+
 public record CaptchaSettings
 {
     public string ClientKey { get; set; } = string.Empty;

@@ -1,29 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
-	<PropertyGroup>
-		<IsTestProject>true</IsTestProject>
-	</PropertyGroup>
-	<ItemGroup>
-		<FrameworkReference Include="Microsoft.AspNetCore.App" />
-	</ItemGroup>
-	<ItemGroup>
-		<ProjectReference Include="..\GMForce.Bricks\GMForce.Bricks.csproj" />
-	</ItemGroup>
-	<ItemGroup>
-		<PackageReference Include="Autofac" />
-		<PackageReference Include="NUnit" />
-		<PackageReference Include="NUnit3TestAdapter" />
-		<PackageReference Include="Microsoft.NET.Test.Sdk" />
-		<PackageReference Include="FakeItEasy" />
-		<PackageReference Include="Shouldly" />
-		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
-		<PackageReference Include="coverlet.collector">
-			<PrivateAssets>all</PrivateAssets>
-			<IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-		</PackageReference>
-	</ItemGroup>
-	<ItemGroup>
-	  <EditorConfigFiles Update="C:\Users\Nizzo\Desktop\Biblioteke\.NET\Bricks\GMForce.Bricks.Tests\.editorconfig">
-	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
-	  </EditorConfigFiles>
-	</ItemGroup>
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Autofac" />
+        <!-- Its build targets enable the XML comment interceptors for the AddOpenApi call here; they do not flow through Bricks. -->
+        <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+        <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+        <PackageReference Include="Microsoft.Extensions.Diagnostics.Testing" />
+        <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
+    </ItemGroup>
+    <ItemGroup>
+        <AssemblyAttribute Include="NUnit.Framework.ParallelizableAttribute">
+            <_Parameter1>NUnit.Framework.ParallelScope.Fixtures</_Parameter1>
+            <_Parameter1_IsLiteral>true</_Parameter1_IsLiteral>
+        </AssemblyAttribute>
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\GMForce.Bricks\GMForce.Bricks.csproj" />
+    </ItemGroup>
 </Project>

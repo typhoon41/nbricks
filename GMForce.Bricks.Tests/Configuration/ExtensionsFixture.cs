@@ -1,37 +1,31 @@
 ﻿using GMForce.Bricks.Configuration;
 using Microsoft.Extensions.Configuration;
-using NUnit.Framework;
-using Shouldly;
 
 namespace GMForce.Bricks.Tests.Configuration;
 
 internal sealed class ExtensionsFixture
 {
+    private const string Section = "Greeting";
+
     [Test]
-    public void PresentSectionReturnsTypedValue()
+    public void ResolvePresentSection()
     {
-        var config = new ConfigurationBuilder()
-            .AddInMemoryCollection([new KeyValuePair<string, string?>("MySection:Value", "hello")])
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection([new($"{Section}:{nameof(Greeting.Value)}", Greeting.Hello.Value)])
             .Build();
 
-        var result = config.ResolveFrom<MySection>("MySection");
+        var greeting = configuration.ResolveFrom<Greeting>(Section);
 
-        result.Value.ShouldBe("hello");
+        greeting.ShouldEqual(Greeting.Hello);
     }
 
     [Test]
-    public void MissingSectionThrows()
+    public void RejectMissingSection()
     {
-        static void act()
-        {
-            new ConfigurationBuilder().Build().ResolveFrom<MySection>("MySection");
-        }
+        var configuration = new ConfigurationBuilder().Build();
 
-        Should.Throw<InvalidOperationException>(act);
-    }
+        Action act = () => configuration.ResolveFrom<Greeting>(Section);
 
-    private sealed class MySection
-    {
-        public string Value { get; set; } = string.Empty;
+        act.ShouldThrow<InvalidOperationException>();
     }
 }

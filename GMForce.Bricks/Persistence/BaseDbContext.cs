@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 using GMForce.NDDD.Contracts;
 using GMForce.NDDD.Persistance;
 using Microsoft.EntityFrameworkCore;
@@ -53,12 +53,11 @@ public abstract class BaseDbContext(
 
     private void RegisterEntities(ModelBuilder modelBuilder)
     {
-        var entityMethod = modelBuilder.GetEntityMethod();
         var entityTypes = CurrentAssembly.GetTypes()
-            .Where(x => x.IsSubclassOf(typeof(EntityDto)) && !x.IsAbstract);
+            .Where(type => type.IsSubclassOf(typeof(EntityDto)) && !type.IsAbstract);
         foreach (var type in entityTypes)
         {
-            _ = entityMethod.MakeGenericMethod(type).Invoke(modelBuilder, []);
+            _ = modelBuilder.Entity(type);
         }
     }
 }

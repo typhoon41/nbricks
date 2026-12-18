@@ -1,20 +1,15 @@
 ﻿using GMForce.Bricks.Requests;
-using GMForce.Bricks.Tests.Arrangement.Codebooks;
-using NUnit.Framework;
-using Shouldly;
+using GMForce.Bricks.Tests.Requests.Sources;
 
 namespace GMForce.Bricks.Tests.Requests;
 
 internal sealed class PaginatedResponseFixture
 {
-    [TestCase(PageSizes.Zero, 50, 0)]
-    [TestCase(PageSizes.Ten, 0, 0)]
-    [TestCase(PageSizes.Ten, 100, 10)]
-    [TestCase(PageSizes.Ten, 101, 11)]
-    public void TotalPagesCalculatesCorrectly(int pageSize, int totalCount, int expected)
+    [TestCaseSource(typeof(PageCountSource), nameof(PageCountSource.Cases))]
+    public void CountPagesCoveringEveryItem(PageCountData row)
     {
-        var response = new PaginatedResponse<string>(pageSize) { TotalCount = totalCount };
+        var response = new PaginatedResponse<string>(row.PageSize) { TotalCount = row.TotalCount };
 
-        response.TotalPages.ShouldBe(expected);
+        response.TotalPages.ShouldEqual(row.Expected);
     }
 }

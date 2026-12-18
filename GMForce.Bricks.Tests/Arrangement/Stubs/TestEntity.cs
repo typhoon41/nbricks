@@ -4,5 +4,14 @@ namespace GMForce.Bricks.Tests.Arrangement.Stubs;
 
 internal sealed record TestEntity : EntityDto
 {
-    internal string Name { get; set; } = string.Empty;
+    internal static TestEntity Raising(params string[] eventNames)
+    {
+        var entity = new TestEntity { Id = Guid.NewGuid() };
+        foreach (var eventName in eventNames)
+        {
+            entity.AddDomainEvent(new TestDomainEvent(eventName));
+        }
+
+        return entity;
+    }
 }

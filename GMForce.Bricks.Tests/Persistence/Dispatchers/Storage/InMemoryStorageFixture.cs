@@ -1,67 +1,39 @@
-using FakeItEasy;
-using GMForce.Bricks.Persistence.Dispatchers.Storage;
-using GMForce.NDDD.Contracts;
-using NUnit.Framework;
-using Shouldly;
+﻿using GMForce.Bricks.Persistence.Dispatchers.Storage;
 
 namespace GMForce.Bricks.Tests.Persistence.Dispatchers.Storage;
 
 internal sealed class InMemoryStorageFixture
 {
-    private InMemoryStorage _storage = null!;
-
-    [SetUp]
-    public void SetUp() => _storage = new InMemoryStorage();
-
     [Test]
-    public async Task EnqueueThenDequeueSingleEventFIFO()
+    public async Task DequeueInArrivalOrder()
     {
-        var domainEvent = A.Fake<IDomainEvent>();
-        await _storage.EnqueueAsync(domainEvent);
+        var storage = await StorageHolding(EventNames.Booked, EventNames.Cancelled);
 
-        var result = await _storage.DequeueAsync();
+        string[] dequeued = [(await storage.Dequeue(TestContext.CurrentContext.CancellationToken)).Name,
+            (await storage.Dequeue(TestContext.CurrentContext.CancellationToken)).Name];
 
-        result.ShouldBe(domainEvent);
+        dequeued.ShouldEqual([EventNames.Booked, EventNames.Cancelled]);
     }
 
     [Test]
-    public async Task EnqueueThenDequeueMultipleEventsFIFO()
+    public async Task ReadAllInArrivalOrder()
     {
-        var event1 = A.Fake<IDomainEvent>();
-        var event2 = A.Fake<IDomainEvent>();
-        await _storage.EnqueueAsync(event1);
-        await _storage.EnqueueAsync(event2);
+        var storage = await StorageHolding(EventNames.Booked, EventNames.Cancelled);
 
-        var first = await _storage.DequeueAsync();
-        var second = await _storage.DequeueAsync();
+        var read = await storage.ReadAll(TestContext.CurrentContext.CancellationToken).Take(2).Select(message => message.Name)
+            .ToListAsync(TestContext.CurrentContext.CancellationToken);
 
-        first.ShouldBe(event1);
-        second.ShouldBe(event2);
+        read.ShouldEqual([EventNames.Booked, EventNames.Cancelled]);
     }
 
-    [Test]
-    public async Task ReadAllAsyncYieldsAllEnqueuedItems()
+    private static async Task<InMemoryStorage> StorageHolding(params string[] eventNames)
     {
-        var event1 = A.Fake<IDomainEvent>();
-        var event2 = A.Fake<IDomainEvent>();
-        await _storage.EnqueueAsync(event1);
-        await _storage.EnqueueAsync(event2);
-
-        var items = new List<IDomainEvent>();
-        using var cts = new CancellationTokenSource();
-        try
+        var storage = new InMemoryStorage();
+        foreach (var eventName in eventNames)
         {
-            await foreach (var item in _storage.ReadAllAsync(cts.Token))
-            {
-                items.Add(item);
-                if (items.Count == 2)
-                {
-                    await cts.CancelAsync();
-                }
-            }
+            await storage.Enqueue(new TestDomainEvent(eventName), TestContext.CurrentContext.CancellationToken);
         }
-        catch (OperationCanceledException) { }
 
-        items.ShouldBe([event1, event2]);
+        return storage;
     }
 }
