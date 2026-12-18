@@ -83,7 +83,9 @@ new ApiRunner()
   dropping a target framework, is a breaking change (`feat!:` / `fix!:`), released as a major version. Extension
   classes use C# 14 extension blocks under their existing class names, which keeps them binary compatible.
 - Code and tests follow the `code-design`, `dotnet`, `testing` and `nunit` skills of the `conventions@toolkit` plugin.
-  `.editorconfig` and the analyzers (`TreatWarningsAsErrors`, `AnalysisLevel latest`) enforce the style.
+  `.editorconfig` and the analyzers (every rule on, warnings as errors, banned symbols) enforce the style.
+- `Directory.Build.props` below its project values, `Directory.Build.targets`, `.editorconfig` and `BannedSymbols*.txt`
+  come from the toolkit template: change them there and run `/conventions:dotnet-build` here.
 - Package versions live only in `Directory.Packages.props`.
 
 ## Releasing
