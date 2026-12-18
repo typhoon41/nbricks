@@ -14,12 +14,14 @@ internal static class CamelCaseResolver
     {
         if (expression is null)
         {
-            return memberInfo?.Name ?? string.Empty;
+            return ResultFrom(memberInfo);
         }
 
         var chain = PropertyChain.FromExpression(expression);
-        return chain.Count > 0 ? chain.ToString() : memberInfo?.Name ?? string.Empty;
+        return chain.Count > 0 ? chain.ToString() : ResultFrom(memberInfo);
     }
+
+    private static string ResultFrom(MemberInfo? memberInfo) => memberInfo?.Name ?? string.Empty;
 
     private static string ToCamelCase(string original) =>
         string.IsNullOrEmpty(original) ? string.Empty : $"{char.ToLowerInvariant(original[0])}{original[1..]}";
