@@ -1,45 +1,40 @@
-using FakeItEasy;
-using GMForce.Bricks.Configuration;
 using GMForce.Bricks.Initialization.Exceptions;
-using GMForce.Bricks.Logging.Contracts;
+using GMForce.Bricks.Tests.Initialization.Exceptions.Outcomes;
+using GMForce.Bricks.Tests.Initialization.Exceptions.Sources;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
-using NUnit.Framework;
-using Shouldly;
 
 namespace GMForce.Bricks.Tests.Initialization.Exceptions;
 
 internal sealed class UnexpectedExceptionHandlerFixture
 {
+    private const string Message = "The database is unreachable.";
+
+    [TestCaseSource(typeof(EnvironmentSource), nameof(EnvironmentSource.Cases))]
+    public async Task AnswerServerErrorPerEnvironment(EnvironmentData row)
+    {
+        var emailSender = new RecordingEmailSender();
+        var context = new ExceptionContextBuilder().WithEnvironment(row.Environment).WithEmailSender(emailSender).Build();
+
+        var handled = await Handler(context, row.Environment).TryHandleAsync(context, new InvalidOperationException(Message),
+            TestContext.CurrentContext.CancellationToken);
+
+        new NotifiedProblem(ProblemOutcome.Of(handled, context), emailSender.Recipients).ShouldEqual(row.Expected);
+    }
+
     [Test]
-    public async Task FailedDeveloperNotificationStillRespondsWithServerError()
+    public async Task KeepServerErrorWhenNotificationFails()
     {
-        var emailService = A.Fake<ISendEmail>();
-        _ = A.CallTo(() => emailService.Send(A<string>._, A<string>._, A<string>._))
-            .ThrowsAsync(new InvalidOperationException("SMTP authentication failed"));
-        var services = Services(emailService);
-        var handler = new UnexpectedExceptionHandler(services.GetRequiredService<IProblemDetailsService>(),
-            services.GetRequiredService<IHostEnvironment>(), NullLogger<UnexpectedExceptionHandler>.Instance);
-        var context = new DefaultHttpContext { RequestServices = services };
-        context.Response.Body = new MemoryStream();
+        var context = new ExceptionContextBuilder().WithEmailSender(new FailingEmailSender()).Build();
 
-        _ = await handler.TryHandleAsync(context, new InvalidOperationException("Booking failed"), CancellationToken.None);
+        var handled = await Handler(context, TestEnvironment.Production).TryHandleAsync(context, new InvalidOperationException(Message),
+            TestContext.CurrentContext.CancellationToken);
 
-        context.Response.StatusCode.ShouldBe(StatusCodes.Status500InternalServerError);
+        ProblemOutcome.Of(handled, context).ShouldEqual(ProblemOutcome.Unexpected(string.Empty));
     }
 
-    private static ServiceProvider Services(ISendEmail emailService)
-    {
-        var environment = A.Fake<IHostEnvironment>();
-        _ = A.CallTo(() => environment.EnvironmentName).Returns(Environments.Production);
-        var services = new ServiceCollection()
-            .AddLogging()
-            .AddSingleton(environment)
-            .AddSingleton(emailService)
-            .AddSingleton(new DeveloperContact { Email = "developer@example.com" });
-        _ = services.AddProblemDetails();
-        return services.BuildServiceProvider();
-    }
+    private static UnexpectedExceptionHandler Handler(HttpContext context, TestEnvironment environment) =>
+        new(context.RequestServices.GetRequiredService<IProblemDetailsService>(), environment,
+            NullLogger<UnexpectedExceptionHandler>.Instance);
 }

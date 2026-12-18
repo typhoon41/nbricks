@@ -1,68 +1,22 @@
-﻿using GMForce.Bricks.Security;
-using GMForce.Bricks.Tests.Arrangement.Codebooks;
-using NUnit.Framework;
-using Shouldly;
+using GMForce.Bricks.Security;
+using GMForce.Bricks.Tests.Security.Sources;
 
 namespace GMForce.Bricks.Tests.Security;
 
 internal sealed class ResponseFixture
 {
-    [Test]
-    public void InvalidTokenInvalidAndScoreLowReturnsTrue()
+    [TestCaseSource(typeof(AssessmentSource), nameof(AssessmentSource.Cases))]
+    public void RejectInvalidLowScoringToken(AssessmentData row)
     {
         var response = new Response
         {
-            TokenProperties = new ResponseToken { Valid = false },
-            RiskAnalysis = new ResponseAnalysis { Score = Scores.BelowThreshold }
+            TokenProperties = new ResponseToken { Valid = row.TokenValid },
+            RiskAnalysis = new ResponseAnalysis { Score = row.Score }
         };
 
-        response.Invalid(Scores.AtThreshold).ShouldBeTrue();
+        response.Invalid(Scores.AtThreshold).ShouldEqual(row.ExpectedInvalid);
     }
 
-    [Test]
-    public void InvalidTokenValidReturnsFalse()
-    {
-        var response = new Response
-        {
-            TokenProperties = new ResponseToken { Valid = true },
-            RiskAnalysis = new ResponseAnalysis { Score = Scores.BelowThreshold }
-        };
-
-        response.Invalid(Scores.AtThreshold).ShouldBeFalse();
-    }
-
-    [Test]
-    public void InvalidScoreAboveThresholdReturnsFalse()
-    {
-        var response = new Response
-        {
-            TokenProperties = new ResponseToken { Valid = false },
-            RiskAnalysis = new ResponseAnalysis { Score = Scores.AboveThreshold }
-        };
-
-        response.Invalid(Scores.AtThreshold).ShouldBeFalse();
-    }
-
-    [Test]
-    public void InvalidReasonWhenTokenValidJoinsReasons()
-    {
-        var response = new Response
-        {
-            TokenProperties = new ResponseToken { Valid = true },
-            RiskAnalysis = new ResponseAnalysis { Reasons = ["reason1", "reason2"] }
-        };
-
-        response.InvalidReason.ShouldBe("reason1,reason2");
-    }
-
-    [Test]
-    public void InvalidReasonWhenTokenInvalidReturnsTokenReason()
-    {
-        var response = new Response
-        {
-            TokenProperties = new ResponseToken { Valid = false, InvalidReason = "bad token" }
-        };
-
-        response.InvalidReason.ShouldBe("bad token");
-    }
+    [TestCaseSource(typeof(InvalidReasonSource), nameof(InvalidReasonSource.Cases))]
+    public void ExplainRejection(InvalidReasonData row) => row.Response.InvalidReason.ShouldEqual(row.Expected);
 }

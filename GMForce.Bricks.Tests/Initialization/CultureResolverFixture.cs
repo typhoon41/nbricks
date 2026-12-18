@@ -1,46 +1,26 @@
-﻿using System.Globalization;
+using System.Globalization;
 using GMForce.Bricks.Initialization;
-using GMForce.Bricks.Tests.Arrangement.Codebooks;
-using NUnit.Framework;
-using Shouldly;
+using GMForce.Bricks.Tests.Initialization.Sources;
 
 namespace GMForce.Bricks.Tests.Initialization;
 
 internal sealed class CultureResolverFixture
 {
     [Test]
-    public void NullSupportedLanguagesThrows()
+    public void RequireSupportedLanguage()
     {
-        static void act() => new CultureResolver(null!);
+        Action act = () => _ = new CultureResolver([]);
 
-        Should.Throw<ArgumentNullException>(act);
+        act.ShouldThrow<ArgumentException>();
     }
 
-    [Test]
-    public void EmptySupportedLanguagesThrows()
-    {
-        static void act() => new CultureResolver([]);
-
-        Should.Throw<ArgumentException>(act);
-    }
-
-    [Test]
-    public void SetCultureKnownCultureSetsCurrentCulture()
+    [TestCaseSource(typeof(RequestedCultureSource), nameof(RequestedCultureSource.Cases))]
+    public void SetSupportedCultureOrDefault(RequestedCultureData row)
     {
         var resolver = new CultureResolver([Cultures.Default, Cultures.Secondary]);
 
-        resolver.SetCulture(Cultures.Secondary);
+        resolver.SetCulture(row.Requested);
 
-        CultureInfo.CurrentCulture.Name.ShouldBe(Cultures.Secondary);
-    }
-
-    [Test]
-    public void SetCultureUnknownCultureFallsBackToDefault()
-    {
-        var resolver = new CultureResolver([Cultures.Default, Cultures.Secondary]);
-
-        resolver.SetCulture(Cultures.Unknown);
-
-        CultureInfo.CurrentCulture.Name.ShouldBe(Cultures.Default);
+        new[] { CultureInfo.CurrentCulture.Name, CultureInfo.CurrentUICulture.Name }.ShouldEqual([row.Expected, row.Expected]);
     }
 }

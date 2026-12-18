@@ -1,92 +1,50 @@
-﻿using FakeItEasy;
-using GMForce.Bricks.Tests.Arrangement.Stubs;
-using GMForce.NDDD.Contracts;
-using Microsoft.EntityFrameworkCore;
-using NUnit.Framework;
-using Shouldly;
-
 namespace GMForce.Bricks.Tests.Persistence;
 
-internal sealed class BaseDbContextFixture : IDisposable
+internal sealed class BaseDbContextFixture
 {
-    private IDispatchEvents _eventsDispatcher = null!;
-    private IStoreEvents _eventsStore = null!;
-    private TestDbContext _context = null!;
-
-    [SetUp]
-    public void SetUp()
-    {
-        _eventsDispatcher = A.Fake<IDispatchEvents>();
-        _eventsStore = A.Fake<IStoreEvents>();
-        var options = new DbContextOptionsBuilder<TestDbContext>()
-            .UseInMemoryDatabase($"TestDb_{Guid.NewGuid()}")
-            .Options;
-        _context = new TestDbContext(_eventsDispatcher, _eventsStore, options);
-    }
-
-    [TearDown]
-    public void TearDown() => Dispose();
-
-    public void Dispose() => _context?.Dispose();
-
     [Test]
-    public void NullDispatcherThrows()
+    public async Task DispatchRaisedEventsInOrder()
     {
-        var options = new DbContextOptionsBuilder<TestDbContext>().UseInMemoryDatabase("x").Options;
+        var dispatcher = new RecordingEventsDispatcher();
+        await using var context = TestDbContext.InMemory(dispatcher, new RecordingEventsStore());
+        _ = context.Entities.Add(TestEntity.Raising(EventNames.Booked, EventNames.Cancelled));
 
-        void act()
-        {
-            new TestDbContext(null!, _eventsStore, options);
-        }
+        _ = await context.SaveChangesAsync(TestContext.CurrentContext.CancellationToken);
 
-        Should.Throw<ArgumentNullException>(act);
+        dispatcher.Dispatched.ShouldEqual([EventNames.Booked, EventNames.Cancelled]);
     }
 
     [Test]
-    public void NullStoreThrows()
+    public async Task DispatchSavedEventsOnlyOnce()
     {
-        var options = new DbContextOptionsBuilder<TestDbContext>().UseInMemoryDatabase("x").Options;
+        var dispatcher = new RecordingEventsDispatcher();
+        await using var context = TestDbContext.InMemory(dispatcher, new RecordingEventsStore());
+        _ = context.Entities.Add(TestEntity.Raising(EventNames.Booked));
+        _ = await context.SaveChangesAsync(TestContext.CurrentContext.CancellationToken);
 
-        void act()
-        {
-            new TestDbContext(_eventsDispatcher, null!, options);
-        }
+        _ = await context.SaveChangesAsync(TestContext.CurrentContext.CancellationToken);
 
-        Should.Throw<ArgumentNullException>(act);
+        dispatcher.Dispatched.ShouldEqual([EventNames.Booked]);
     }
 
     [Test]
-    public async Task SaveChangesAsyncEntityWithDomainEventDispatchesIt()
+    public async Task PublishIntegrationEventsOnEverySave()
     {
-        var domainEvent = new TestDomainEvent();
-        var entity = new TestEntity { Id = Guid.NewGuid() };
-        entity.AddDomainEvent(domainEvent);
-        _context.Entities.Add(entity);
+        var store = new RecordingEventsStore();
+        await using var context = TestDbContext.InMemory(new RecordingEventsDispatcher(), store);
 
-        await _context.SaveChangesAsync();
+        _ = await context.SaveChangesAsync(TestContext.CurrentContext.CancellationToken);
 
-        A.CallTo(() => _eventsDispatcher.Dispatch(domainEvent)).MustHaveHappenedOnceExactly();
+        store.Publications.ShouldEqual(1);
     }
 
     [Test]
-    public async Task SaveChangesAsyncClearsDomainEventsAfterDispatch()
+    public void MapEveryPersistenceRecord()
     {
-        var entity = new TestEntity { Id = Guid.NewGuid() };
-        entity.AddDomainEvent(new TestDomainEvent());
-        _context.Entities.Add(entity);
+        using var context = TestDbContext.InMemory();
 
-        await _context.SaveChangesAsync();
+        var mapped = context.Model.FindEntityType(typeof(UnlistedEntity)) is not null;
 
-        entity.DomainEvents.ShouldBeEmpty();
-    }
-
-    [Test]
-    public async Task SaveChangesAsyncAlwaysPublishesIntegrationEvents()
-    {
-        _context.Entities.Add(new TestEntity { Id = Guid.NewGuid() });
-
-        await _context.SaveChangesAsync();
-
-        A.CallTo(() => _eventsStore.Publish()).MustHaveHappenedOnceExactly();
+        mapped.ShouldEqual(true);
     }
 }

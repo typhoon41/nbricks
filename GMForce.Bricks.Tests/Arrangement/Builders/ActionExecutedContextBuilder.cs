@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -13,9 +13,13 @@ internal sealed class ActionExecutedContextBuilder
     private Exception? _exception;
     private IActionResult? _result;
 
-    internal ActionExecutedContextBuilder WithInvalidModelState()
+    internal ActionExecutedContextBuilder WithModelState(bool valid)
     {
-        _modelState.AddModelError("key", "error");
+        if (!valid)
+        {
+            _modelState.AddModelError("key", "error");
+        }
+
         return this;
     }
 
@@ -31,14 +35,10 @@ internal sealed class ActionExecutedContextBuilder
         return this;
     }
 
-    internal ActionExecutedContext Build()
-    {
-        var actionContext = new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor(), _modelState);
-        var context = new ActionExecutedContext(actionContext, [], null!)
+    internal ActionExecutedContext Build() =>
+        new(new ActionContext(new DefaultHttpContext(), new RouteData(), new ActionDescriptor(), _modelState), [], new object())
         {
             Exception = _exception,
             Result = _result
         };
-        return context;
-    }
 }

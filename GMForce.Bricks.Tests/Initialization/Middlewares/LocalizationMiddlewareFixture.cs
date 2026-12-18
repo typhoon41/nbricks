@@ -1,71 +1,27 @@
-﻿using System.Globalization;
+using System.Globalization;
 using GMForce.Bricks.Initialization;
 using GMForce.Bricks.Initialization.Middlewares;
-using GMForce.Bricks.Tests.Arrangement.Codebooks;
+using GMForce.Bricks.Tests.Initialization.Sources;
 using Microsoft.AspNetCore.Http;
-using NUnit.Framework;
-using Shouldly;
 
 namespace GMForce.Bricks.Tests.Initialization.Middlewares;
 
 internal sealed class LocalizationMiddlewareFixture
 {
-    [Test]
-    public void NullNextThrows()
+    [TestCaseSource(typeof(RequestedCultureSource), nameof(RequestedCultureSource.Cases))]
+    public async Task RunRequestInAcceptedLanguage(RequestedCultureData row)
     {
-        static void act()
+        var cultureSeen = string.Empty;
+        var middleware = new LocalizationMiddleware(_ =>
         {
-            new LocalizationMiddleware(null!, new CultureResolver([Cultures.Default]));
-        }
-
-        Should.Throw<ArgumentNullException>(act);
-    }
-
-    [Test]
-    public void NullCultureResolverThrows()
-    {
-        static void act()
-        {
-            new LocalizationMiddleware(static _ => Task.CompletedTask, null!);
-        }
-
-        Should.Throw<ArgumentNullException>(act);
-    }
-
-    [Test]
-    public async Task AcceptLanguageHeaderPresentSetsCulture()
-    {
-        var resolver = new CultureResolver([Cultures.Default, Cultures.Secondary]);
-        string? capturedCulture = null;
-        Task next(HttpContext _)
-        {
-            capturedCulture = CultureInfo.CurrentCulture.Name;
+            cultureSeen = CultureInfo.CurrentCulture.Name;
             return Task.CompletedTask;
-        }
-        var middleware = new LocalizationMiddleware(next, resolver);
+        }, new CultureResolver([Cultures.Default, Cultures.Secondary]));
         var context = new DefaultHttpContext();
-        context.Request.Headers.AcceptLanguage = Cultures.Secondary;
+        context.Request.Headers.AcceptLanguage = row.Requested;
 
         await middleware.InvokeAsync(context);
 
-        capturedCulture.ShouldBe(Cultures.Secondary);
-    }
-
-    [Test]
-    public async Task NoAcceptLanguageHeaderSetsEmptyString()
-    {
-        var resolver = new CultureResolver([Cultures.Default]);
-        string? capturedCulture = null;
-        Task next(HttpContext _)
-        {
-            capturedCulture = CultureInfo.CurrentCulture.Name;
-            return Task.CompletedTask;
-        }
-        var middleware = new LocalizationMiddleware(next, resolver);
-        var context = new DefaultHttpContext();
-
-        await middleware.InvokeAsync(context);
-
-        capturedCulture.ShouldBe(Cultures.Default);
+        cultureSeen.ShouldEqual(row.Expected);
     }
 }

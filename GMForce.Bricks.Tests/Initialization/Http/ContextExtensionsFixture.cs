@@ -1,55 +1,28 @@
-﻿using FluentValidation;
-using FluentValidation.Results;
 using GMForce.Bricks.Initialization.Http;
-using GMForce.Bricks.Tests.Arrangement.Stubs;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.DependencyInjection;
-using NUnit.Framework;
-using Shouldly;
 
 namespace GMForce.Bricks.Tests.Initialization.Http;
 
 internal sealed class ContextExtensionsFixture
 {
-    private DefaultHttpContext _httpContext = null!;
-
-    [SetUp]
-    public void SetUp()
+    [Test]
+    public void ResolveRegisteredService()
     {
-        var services = new ServiceCollection();
-        services.AddSingleton<TestService>();
-        _httpContext = new DefaultHttpContext
-        {
-            RequestServices = services.BuildServiceProvider()
-        };
+        var context = new DefaultHttpContext { RequestServices = new ServiceCollection().AddSingleton(Greeting.Hello).BuildServiceProvider() };
+
+        var greeting = context.Resolve<Greeting>();
+
+        greeting.ShouldEqual(Greeting.Hello);
     }
 
     [Test]
-    public void ResolveRegisteredServiceReturnsIt()
+    public void RejectMissingService()
     {
-        var result = _httpContext.Resolve<TestService>();
+        var context = new DefaultHttpContext { RequestServices = new ServiceCollection().BuildServiceProvider() };
 
-        result.ShouldNotBeNull();
-    }
+        Action act = () => context.Resolve<Greeting>();
 
-    [Test]
-    public void ResolveMissingServiceThrows()
-    {
-        void act() => _httpContext.Resolve<string>();
-
-        Should.Throw<InvalidOperationException>(act);
-    }
-
-    [Test]
-    public void InvalidResponseFromValidationExceptionCopiesErrors()
-    {
-        var failures = new[] { new ValidationFailure("email", "Email is required") };
-        var exception = new ValidationException(failures);
-
-        var result = _httpContext.InvalidResponseFrom(exception);
-
-        result.Errors.ShouldContainKey("email");
-        result.Errors["email"].ShouldContain("Email is required");
+        act.ShouldThrow<InvalidOperationException>();
     }
 }

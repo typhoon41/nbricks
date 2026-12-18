@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using NUnit.Framework;
 using OpenTelemetry.Trace;
 
 namespace GMForce.Bricks.Tests.Initialization;
@@ -24,7 +23,7 @@ internal sealed class HealthProbeFilterFixture
 
         await Request(host, HealthPath, $"{HealthPath}/ready", BookingsPath);
 
-        Assert.That(exported.Select(activity => activity.GetTagItem("url.path")), Is.EqualTo(new[] { BookingsPath }));
+        exported.Select(activity => activity.GetTagItem("url.path")?.ToString() ?? string.Empty).ToList().ShouldEqual([BookingsPath]);
     }
 
     private static async Task Request(IHost host, params string[] paths)
