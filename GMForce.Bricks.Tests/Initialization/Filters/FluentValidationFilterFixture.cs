@@ -4,6 +4,7 @@ using GMForce.Bricks.Initialization.Http;
 using GMForce.Bricks.Tests.Initialization.Filters.Outcomes;
 using GMForce.Bricks.Tests.Initialization.Filters.Sources;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace GMForce.Bricks.Tests.Initialization.Filters;
@@ -16,9 +17,9 @@ internal sealed class FluentValidationFilterFixture
     public async Task AnswerInvalidArgumentsWithBadRequest(BookingValidationData row)
     {
         var context = new ActionExecutingContextBuilder().WithServices(Services()).WithArgument(ArgumentName, row.Request).Build();
-        var next = new RecordingNext();
+        var next = A.Fake<ActionExecutionDelegate>();
 
-        await new FluentValidationFilter().OnActionExecutionAsync(context, next.Next);
+        await new FluentValidationFilter().OnActionExecutionAsync(context, next);
 
         ValidationOutcome.Of(context, next).ShouldEqual(row.Expected);
     }
@@ -27,9 +28,9 @@ internal sealed class FluentValidationFilterFixture
     public async Task PassArgumentsWithoutValidator()
     {
         var context = new ActionExecutingContextBuilder().WithServices(Services()).WithArgument(ArgumentName, Greeting.Hello).Build();
-        var next = new RecordingNext();
+        var next = A.Fake<ActionExecutionDelegate>();
 
-        await new FluentValidationFilter().OnActionExecutionAsync(context, next.Next);
+        await new FluentValidationFilter().OnActionExecutionAsync(context, next);
 
         ValidationOutcome.Of(context, next).ShouldEqual(ValidationOutcome.Passed);
     }
@@ -38,9 +39,9 @@ internal sealed class FluentValidationFilterFixture
     public async Task SkipMissingArguments()
     {
         var context = new ActionExecutingContextBuilder().WithServices(Services()).WithArgument(ArgumentName, null).Build();
-        var next = new RecordingNext();
+        var next = A.Fake<ActionExecutionDelegate>();
 
-        await new FluentValidationFilter().OnActionExecutionAsync(context, next.Next);
+        await new FluentValidationFilter().OnActionExecutionAsync(context, next);
 
         ValidationOutcome.Of(context, next).ShouldEqual(ValidationOutcome.Passed);
     }

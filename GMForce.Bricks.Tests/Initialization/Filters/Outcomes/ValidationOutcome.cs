@@ -11,11 +11,12 @@ internal sealed record ValidationOutcome(bool Continued, int Status, string[] Co
     internal static ValidationOutcome Rejected(params string[] errors) =>
         new(false, 400, ["application/problem+json", "application/problem+xml"], errors);
 
-    internal static ValidationOutcome Of(ActionExecutingContext context, RecordingNext next) => context.Result is BadRequestObjectResult
+    internal static ValidationOutcome Of(ActionExecutingContext context, ActionExecutionDelegate next)
     {
-        Value: ValidationProblemDetails details
-    } result
-        ? new(next.Invoked, result.StatusCode ?? 0, [.. result.ContentTypes],
-            [.. details.Errors.SelectMany(error => error.Value.Select(message => $"{error.Key}: {message}"))])
-        : new(next.Invoked, 0, [], []);
+        var continued = Fake.GetCalls(next).Any();
+        return context.Result is BadRequestObjectResult { Value: ValidationProblemDetails details } result
+            ? new(continued, result.StatusCode ?? 0, [.. result.ContentTypes],
+                [.. details.Errors.SelectMany(error => error.Value.Select(message => $"{error.Key}: {message}"))])
+            : new(continued, 0, [], []);
+    }
 }

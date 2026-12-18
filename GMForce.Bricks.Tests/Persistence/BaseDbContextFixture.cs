@@ -1,41 +1,43 @@
-﻿namespace GMForce.Bricks.Tests.Persistence;
+﻿using GMForce.Bricks.Tests.Persistence.Outcomes;
+
+namespace GMForce.Bricks.Tests.Persistence;
 
 internal sealed class BaseDbContextFixture
 {
     [Test]
     public async Task DispatchRaisedEventsInOrder()
     {
-        var dispatcher = new RecordingEventsDispatcher();
-        await using var context = TestDbContext.InMemory(dispatcher, new RecordingEventsStore());
+        var dispatcher = A.Fake<IDispatchEvents>();
+        await using var context = TestDbContext.InMemory(dispatcher, A.Fake<IStoreEvents>());
         _ = context.Entities.Add(TestEntity.Raising(EventNames.Booked, EventNames.Cancelled));
 
         _ = await context.SaveChangesAsync(TestContext.CurrentContext.CancellationToken);
 
-        dispatcher.Dispatched.ShouldEqual([EventNames.Booked, EventNames.Cancelled]);
+        DispatchedEvents.By(dispatcher).ShouldEqual(new DispatchedEvents(EventNames.Booked, EventNames.Cancelled));
     }
 
     [Test]
     public async Task DispatchSavedEventsOnlyOnce()
     {
-        var dispatcher = new RecordingEventsDispatcher();
-        await using var context = TestDbContext.InMemory(dispatcher, new RecordingEventsStore());
+        var dispatcher = A.Fake<IDispatchEvents>();
+        await using var context = TestDbContext.InMemory(dispatcher, A.Fake<IStoreEvents>());
         _ = context.Entities.Add(TestEntity.Raising(EventNames.Booked));
         _ = await context.SaveChangesAsync(TestContext.CurrentContext.CancellationToken);
 
         _ = await context.SaveChangesAsync(TestContext.CurrentContext.CancellationToken);
 
-        dispatcher.Dispatched.ShouldEqual([EventNames.Booked]);
+        DispatchedEvents.By(dispatcher).ShouldEqual(new DispatchedEvents(EventNames.Booked));
     }
 
     [Test]
     public async Task PublishIntegrationEventsOnEverySave()
     {
-        var store = new RecordingEventsStore();
-        await using var context = TestDbContext.InMemory(new RecordingEventsDispatcher(), store);
+        var store = A.Fake<IStoreEvents>();
+        await using var context = TestDbContext.InMemory(A.Fake<IDispatchEvents>(), store);
 
         _ = await context.SaveChangesAsync(TestContext.CurrentContext.CancellationToken);
 
-        store.Publications.ShouldEqual(1);
+        A.CallTo(() => store.Publish()).MustHaveHappenedOnceExactly();
     }
 
     [Test]

@@ -1,4 +1,5 @@
 ﻿using GMForce.Bricks.Tests.Initialization.Exceptions.Outcomes;
+using Microsoft.Extensions.Hosting;
 
 namespace GMForce.Bricks.Tests.Initialization.Exceptions.Sources;
 
@@ -7,9 +8,9 @@ internal static class EnvironmentSource
 {
     public static IEnumerable<TestCaseData> Cases =>
     [
-        new TestCaseData(new EnvironmentData(TestEnvironment.Production,
+        new TestCaseData(new EnvironmentData(Environments.Production,
             new NotifiedProblem(ProblemOutcome.Unexpected(string.Empty), [Emails.Developer]))).SetArgDisplayNames("production"),
-        new TestCaseData(new EnvironmentData(TestEnvironment.Development,
+        new TestCaseData(new EnvironmentData(Environments.Development,
             new NotifiedProblem(ProblemOutcome.Unexpected("The database is unreachable."), []))).SetArgDisplayNames("development"),
     ];
 }

@@ -10,6 +10,6 @@ internal sealed record CaptchaOutcome(bool Continued, string Result, int Clients
 
     internal static CaptchaOutcome Rejected(int clientsCreated) => new(false, nameof(BadRequestResult), clientsCreated);
 
-    internal static CaptchaOutcome Of(ActionExecutingContext context, RecordingNext next, SingleClientFactory factory) =>
-        new(next.Invoked, context.Result?.GetType().Name ?? string.Empty, factory.Created);
+    internal static CaptchaOutcome Of(ActionExecutingContext context, ActionExecutionDelegate next, IHttpClientFactory factory) =>
+        new(Fake.GetCalls(next).Any(), context.Result?.GetType().Name ?? string.Empty, Fake.GetCalls(factory).Count());
 }

@@ -2,4 +2,4 @@
 
 namespace GMForce.Bricks.Tests.Initialization.Exceptions.Sources;
 
-internal sealed record EnvironmentData(TestEnvironment Environment, NotifiedProblem Expected);
+internal sealed record EnvironmentData(string EnvironmentName, NotifiedProblem Expected);
