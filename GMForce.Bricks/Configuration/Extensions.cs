@@ -6,11 +6,9 @@ namespace GMForce.Bricks.Configuration;
 [ExcludeFromCodeCoverage]
 public static class Extensions
 {
-    public static T ResolveFrom<T>(this IConfiguration configuration, string sectionName)
+    extension(IConfiguration configuration)
     {
-        var sectionSettings = configuration.GetSection(sectionName).Get<T>() ??
+        public T ResolveFrom<T>(string sectionName) => configuration.GetSection(sectionName).Get<T>() ??
             throw new InvalidOperationException($"Section is missing from configuration. Section Name: {sectionName}");
-
-        return sectionSettings;
     }
 }

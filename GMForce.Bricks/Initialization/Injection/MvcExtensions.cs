@@ -20,27 +20,30 @@ public static class MvcExtensions
         filters => filters.Add<TransactionFilter>()
     ];
 
-    public static IMvcBuilder AddMvc(this IServiceCollection services, IEnumerable<Func<FilterCollection, IFilterMetadata>> filters,
-        IEnumerable<JsonConverter> converters, params Assembly[] assemblies)
+    extension(IServiceCollection services)
     {
-        var result = services.AddControllers(options =>
+        public IMvcBuilder AddMvc(IEnumerable<Func<FilterCollection, IFilterMetadata>> filters, IEnumerable<JsonConverter> converters,
+            params Assembly[] assemblies)
         {
-            foreach (var filter in filters.Union(DefaultFilters))
+            var result = services.AddControllers(options =>
             {
-                _ = filter(options.Filters);
-            }
-        })
-        .AddJsonOptions(opt =>
-        {
-            foreach (var converter in converters)
+                foreach (var filter in filters.Union(DefaultFilters))
+                {
+                    _ = filter(options.Filters);
+                }
+            })
+            .AddJsonOptions(options =>
             {
-                opt.JsonSerializerOptions.Converters.Add(converter);
-            }
-        })
-        .ConfigureApiBehaviorOptions(options => options.SuppressMapClientErrors = true);
-        _ = services.AddValidatorsFromAssemblies(assemblies);
-        _ = services.AddFluentValidationRulesToOpenApi();
-        ValidationExtensions.UseCamelCasePropertyNames();
-        return result;
+                foreach (var converter in converters)
+                {
+                    options.JsonSerializerOptions.Converters.Add(converter);
+                }
+            })
+            .ConfigureApiBehaviorOptions(options => options.SuppressMapClientErrors = true);
+            _ = services.AddValidatorsFromAssemblies(assemblies);
+            _ = services.AddFluentValidationRulesToOpenApi();
+            ValidationExtensions.UseCamelCasePropertyNames();
+            return result;
+        }
     }
 }

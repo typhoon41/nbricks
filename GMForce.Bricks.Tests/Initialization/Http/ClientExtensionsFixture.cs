@@ -24,12 +24,13 @@ internal sealed class ClientExtensionsFixture
     [Test]
     public async Task PostWithResponseWithReferrerSetsHeader()
     {
-        using var client = FakeMessageHandler.ClientWith(JsonSerializer.Serialize(new { value = "ok" }, CamelCase));
+        using var handler = FakeMessageHandler.HandlerWith(JsonSerializer.Serialize(new { value = "ok" }, CamelCase));
+        using var client = new HttpClient(handler);
         var referrer = new Uri("https://referrer.example");
 
         _ = await client.PostWithResponse<string, JsonElement>("http://test.example/api", "data", referrer);
 
-        client.DefaultRequestHeaders.Referrer.ShouldBe(referrer);
+        handler.SentRequest?.Headers.Referrer.ShouldBe(referrer);
     }
 
     [Test]

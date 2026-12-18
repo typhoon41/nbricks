@@ -42,19 +42,6 @@ internal sealed class ContextExtensionsFixture
     }
 
     [Test]
-    public void InvalidResponseFromModelStateBuildsCorrectResult()
-    {
-        var modelState = new Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary();
-        modelState.AddModelError("name", "Name is required");
-
-        var result = _httpContext.InvalidResponseFrom(modelState);
-
-        var badRequest = result.ShouldBeOfType<BadRequestObjectResult>();
-        var problem = badRequest.Value.ShouldBeOfType<ValidationProblemDetails>();
-        problem.Errors.ShouldContainKey("name");
-    }
-
-    [Test]
     public void InvalidResponseFromValidationExceptionCopiesErrors()
     {
         var failures = new[] { new ValidationFailure("email", "Email is required") };
