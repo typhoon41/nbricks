@@ -8,7 +8,7 @@ internal sealed record GoogleRequest(string Url, string ApiKey, string Referrer,
     internal static GoogleRequest Expected => new(Addresses.CaptchaAssessments, "api-key", Addresses.Referrer.ToString(),
         TimeSpan.FromSeconds(10));
 
-    internal static GoogleRequest SentThrough(FakeMessageHandler handler, HttpClient client) => new(
+    internal static GoogleRequest SentThrough(HttpMessageHandler handler, HttpClient client) => new(
         handler.SentRequest?.RequestUri?.ToString() ?? string.Empty,
         handler.SentRequest?.Headers.GetValues(ApiKeyHeader).Single() ?? string.Empty,
         handler.SentRequest?.Headers.Referrer?.ToString() ?? string.Empty,
