@@ -4,6 +4,7 @@
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="Autofac" />
+        <PackageReference Include="coverlet.collector" PrivateAssets="all" />
         <!-- Its build targets enable the XML comment interceptors for the AddOpenApi call here; they do not flow through Bricks. -->
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
         <PackageReference Include="Microsoft.AspNetCore.TestHost" />

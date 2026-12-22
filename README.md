@@ -27,6 +27,14 @@ dotnet add package Microsoft.AspNetCore.OpenApi   # in the API project that call
 - Telemetry uses the native .NET 11 sources and meters and is exported over OTLP when `OTEL_EXPORTER_OTLP_ENDPOINT` is
   set; the OpenTelemetry instrumentation packages are no longer referenced.
 
+## Code analysis
+
+`Deployment/code-analysis.yml` runs the shared
+[toolkit analysis](https://github.com/typhoon41/toolkit/blob/main/analysis/README.md) on a schedule. Findings are in
+[GitHub code scanning](https://github.com/typhoon41/nbricks/security/code-scanning) and
+[SonarQube Cloud](https://sonarcloud.io/dashboard?id=typhoon41_nbricks), and each Azure DevOps run has a summary, the
+test coverage and the mutation report.
+
 ## Releases
 
 Every release is listed on [GitHub releases](https://github.com/typhoon41/nbricks/releases) with notes generated from
