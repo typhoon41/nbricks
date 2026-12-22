@@ -32,4 +32,4 @@ stages:
       sonarCloud:
         organization: typhoon41
         projectKey: typhoon41_nbricks
-      changePaths: [ GMForce.Bricks, GMForce.Bricks.Tests, GMForce.Bricks.slnx,Directory.Build.props, Directory.Build.targets, Directory.Packages.props ]
+      changePaths: [ GMForce.Bricks, GMForce.Bricks.Tests, GMForce.Bricks.slnx, Directory.Build.props, Directory.Build.targets, Directory.Packages.props ]
