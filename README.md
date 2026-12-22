@@ -32,8 +32,8 @@ dotnet add package Microsoft.AspNetCore.OpenApi   # in the API project that call
 `Deployment/code-analysis.yml` runs the shared
 [toolkit analysis](https://github.com/typhoon41/toolkit/blob/main/analysis/README.md) on a schedule. Findings are in
 [GitHub code scanning](https://github.com/typhoon41/nbricks/security/code-scanning) and
-[SonarQube Cloud](https://sonarcloud.io/dashboard?id=typhoon41_nbricks), and each Azure DevOps run has a summary, the
-test coverage and the mutation report.
+[SonarQube Cloud](https://sonarcloud.io/dashboard?id=typhoon41_nbricks), and each Azure DevOps run has a summary and
+the test coverage. Weekly and manual runs add a mutation report.
 
 ## Releases
 
