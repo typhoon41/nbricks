@@ -13,6 +13,6 @@ internal sealed class InMemoryEventsDispatcherFixture
 
         var queued = await storage.Dequeue(TestContext.CurrentContext.CancellationToken);
 
-        queued.ShouldEqual<IDomainEvent>(new TestDomainEvent(EventNames.Booked));
+        queued.ShouldEqual(new TestDomainEvent(EventNames.Booked));
     }
 }

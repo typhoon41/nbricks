@@ -7,7 +7,7 @@ using Serilog;
 namespace GMForce.Bricks;
 
 [ExcludeFromCodeCoverage]
-public abstract class ApplicationRunner()
+public abstract class ApplicationRunner
 {
     protected WebApplicationBuilder? Builder { get; private set; }
 

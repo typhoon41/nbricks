@@ -15,9 +15,9 @@ namespace GMForce.Bricks;
 [ExcludeFromCodeCoverage]
 public class ApiRunner : ApplicationRunner
 {
-    private Action<HostBuilderContext, ContainerBuilder> _withGivenConfiguration = (context, builder) => { };
+    private Action<HostBuilderContext, ContainerBuilder> _withGivenConfiguration = (_, _) => { };
     private Action _configureServices = () => { };
-    private Action<WebApplication> _configure = (application) => { };
+    private Action<WebApplication> _configure = _ => { };
 
     private WebApplicationBuilder RequiredBuilder =>
         Builder ?? throw new InvalidOperationException("The WebApplicationBuilder is not initialized.");
@@ -40,10 +40,10 @@ public class ApiRunner : ApplicationRunner
 
     public ApiRunner ConfigureContainer(Action<WebApplicationBuilder, ContainerBuilder> configureContainer)
     {
-        _withGivenConfiguration = (host, containerBuilder) =>
+        _withGivenConfiguration = (_, containerBuilder) =>
         {
-            containerBuilder.ComponentRegistryBuilder.Registered += (sender, args) =>
-                args.ComponentRegistration.PipelineBuilding += (pipelineSender, pipelineArgs) =>
+            containerBuilder.ComponentRegistryBuilder.Registered += (_, args) =>
+                args.ComponentRegistration.PipelineBuilding += (_, pipelineArgs) =>
                     pipelineArgs.Use(new AutofacExceptionMiddleware());
             configureContainer(RequiredBuilder, containerBuilder);
         };

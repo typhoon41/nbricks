@@ -43,7 +43,7 @@ internal sealed class OpenApiExtensionsFixture
         _ = builder.Services.AddFluentValidationRulesToOpenApi();
         _ = builder.Services.AddOpenApi(DocumentationSettings.Version, options => options.DescribeWith(DocumentationSettings.Settings));
         var application = builder.Build();
-        _ = application.MapPost("/bookings", (BookingRequest request) => Results.NoContent());
+        _ = application.MapPost("/bookings", (BookingRequest _) => Results.NoContent());
         application.MapApiDocumentation(DocumentationSettings.Settings.ApiDetails);
         await application.StartAsync(TestContext.CurrentContext.CancellationToken);
         return application;

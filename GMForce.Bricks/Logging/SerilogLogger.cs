@@ -33,7 +33,7 @@ internal class SerilogLogger
         Justification = "False positive. Requested specification like this in official documentation.")]
     internal ILogger Configure()
     {
-        var baseConfig = new LoggerConfiguration()
+        var baseConfiguration = new LoggerConfiguration()
             .Enrich.FromLogContext()
             .MinimumLevel.Debug()
             .MinimumLevel.Override("Microsoft", _defaultLogLevel)
@@ -42,12 +42,12 @@ internal class SerilogLogger
 
         if (_isDevelopment)
         {
-            _ = baseConfig.WriteTo.OpenTelemetry();
+            _ = baseConfiguration.WriteTo.OpenTelemetry();
         }
 
-        var logger = baseConfig.WriteTo.Logger(lc => DefaultFileConfiguration(lc, false)
+        var logger = baseConfiguration.WriteTo.Logger(configuration => DefaultFileConfiguration(configuration)
                 .Filter.ByExcluding(Matching.FromSource<AuditEventsHandler>()))
-            .WriteTo.Logger(lc => DefaultFileConfiguration(lc, true)
+            .WriteTo.Logger(configuration => DefaultFileConfiguration(configuration, true)
                 .Filter.ByIncludingOnly(Matching.FromSource<AuditEventsHandler>()))
             .CreateLogger();
 
@@ -63,10 +63,13 @@ internal class SerilogLogger
     private string FilePath(bool isAudit)
     {
         if (!isAudit)
+        {
             return _logFilePath;
-        var dir = Path.GetDirectoryName(_logFilePath) ?? string.Empty;
+        }
+
+        var directory = Path.GetDirectoryName(_logFilePath) ?? string.Empty;
         var stem = Path.GetFileNameWithoutExtension(_logFilePath);
-        return Path.Combine(dir, $"{stem}audit-.log");
+        return Path.Combine(directory,$"{stem}audit-.log");
     }
 
     private LoggerConfiguration DefaultFileConfiguration(LoggerConfiguration configuration, bool forAudit = false)

@@ -16,10 +16,8 @@ public static class ClientExtensions
         public async Task<TOutput> PostWithResponse<TInput, TOutput>(string action, TInput data, Uri? referrer = null,
             CancellationToken cancellationToken = default)
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(action))
-            {
-                Content = JsonContent.Create(data, options: JsonSerializerOptions.Web)
-            };
+            using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(action));
+            request.Content = JsonContent.Create(data, options: JsonSerializerOptions.Web);
             request.Headers.Referrer = referrer;
             using var result = await httpClient.SendAsync(request, cancellationToken);
             return await Response<TOutput>(result, cancellationToken);
