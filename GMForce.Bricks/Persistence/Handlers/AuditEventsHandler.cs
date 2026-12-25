@@ -12,7 +12,7 @@ public class AuditEventsHandler(ILogger<AuditEventsHandler> logger) : IHandleDom
     {
         if (notification is IAuditUser audit)
         {
-            logger.LogInformation(audit.Report(), audit.Details());
+            logger.LogInformation(audit.Report(), [.. audit.Details()]);
         }
 
         return Task.CompletedTask;
